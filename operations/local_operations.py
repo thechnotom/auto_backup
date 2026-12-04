@@ -4,12 +4,14 @@ from ..python_utilities import files as fut
 from ..python_utilities import file_counting as fc
 from .abstract_operations import AbstractOperations
 from ..SafetyResult import SafetyResult
+import shutil
 
 class Operations(AbstractOperations):
 
     __log = Logger.make_generic_logger()
     __log_debug = Logger.make_generic_logger()
     __settings = import_json(fut.path_to_directory(__file__) + "/local_operations_settings.json")
+    __proportion_limit = __settings["proportion_limit"]
     __usage_limit = __settings["usage_limit"]
 
     @staticmethod
@@ -34,10 +36,17 @@ class Operations(AbstractOperations):
 
     @staticmethod
     def check_safety(details, backup_directory):
+        source_size = fut.get_target_size(details.src)
+
+        # Check that the source isn't a given proportion of the remaining space
+        space_allowance = shutil.disk_usage(backup_directory).free * Operations.__proportion_limit
+        if source_size > space_allowance:
+            return SafetyResult(False, f"Source size exceeds the proportion of free space permitted ({Operations.__proportion_limit}, {space_allowance} bytes)")
+
+        # Check that the backup directory won't exceed the given number of bytes
         if Operations.__usage_limit == -1:
             return SafetyResult(True)
-
-        final_backup_dir_size = fut.get_target_size(backup_directory) + fut.get_target_size(details.src)
+        final_backup_dir_size = fut.get_target_size(backup_directory) + source_size
         is_safe = final_backup_dir_size < Operations.__usage_limit
         reason = None
         if not is_safe:
