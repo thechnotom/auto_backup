@@ -9,65 +9,90 @@ class AbstractOperations(ABC):
     def set_logger_func(logger_func):
         pass
 
+
+    @staticmethod
+    @abstractmethod
+    def set_debug_logger_func(logger_func):
+        pass
+
+
     @staticmethod
     @abstractmethod
     def setup(details):
         pass
+
 
     @staticmethod
     @abstractmethod
     def check_need(details):
         pass
 
+
+    @staticmethod
+    @abstractmethod
+    def check_safety(details, backup_directory):
+        pass
+
+
     @staticmethod
     @abstractmethod
     def conditional_setup(details):
         pass
+
 
     @staticmethod
     @abstractmethod
     def copy(source, destination):
         pass
 
+
     @staticmethod
     @abstractmethod
     def conditional_cleanup(details):
         pass
+
 
     @staticmethod
     @abstractmethod
     def cleanup(details):
         pass
 
+
     @staticmethod
     @abstractmethod
     def final(details):
         pass
+
 
     @staticmethod
     @abstractmethod
     def src_exists(filename):
         pass
 
+
     @staticmethod
     @abstractmethod
     def dest_exists(filename):
         pass
+
 
     @staticmethod
     @abstractmethod
     def delete_dest(filename):
         pass
 
+
     @staticmethod
     @abstractmethod
-    def get_src_mod_time(filename, exclusions=None):
+    def get_src_mod_time(filename, exclusions=None, log_timestamps_after=None):
         pass
+
 
     @staticmethod
     @abstractmethod
     def get_backup_names(source, dest_dir):
         pass
+
 
     @staticmethod
     @abstractmethod

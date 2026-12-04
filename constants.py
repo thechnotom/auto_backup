@@ -1,12 +1,13 @@
 from enum import Enum
 
 class ResultCodes(Enum):
-    SUCCESS = 0
-    COPY_ERROR = 101
-    SOURCE_CHANGE = 102
-    CANNOT_DELETE_BAD_BACKUP = 103
-    CANNOT_DELETE_OLD_BACKUP = 104
-    UNKNOWN = 200
+    SUCCESS = 0                     # No problems
+    COPY_ERROR = 101                # Copy operation failed during execution
+    COPY_SAFETY_FAILURE = 102       # Safety check failed
+    SOURCE_CHANGE = 103             # Source changed during copy
+    CANNOT_DELETE_BAD_BACKUP = 104  # Corrupt/problematic backup deletion failed
+    CANNOT_DELETE_OLD_BACKUP = 105  # Old backup deletion failed
+    UNKNOWN = 200                   # Unknown/unspecified error
 
 
 class StatusCodes(Enum):
@@ -21,10 +22,12 @@ class StatusCodes(Enum):
 
 
 class ExitCodes(Enum):
+    CLEAN = 0
     MISSING_SOURCE_OR_DESTINATION = 1
     UNEXPECTED_ERROR = 2
     COPY_FAILURE = 3
-    DELETE_BAD_BACKUP_FAILURE = 4
-    DELETE_OLD_BACKUP_FAILURE = 5
-    CONTROLLED = 6
-    CLEAN = 7
+    COPY_SAFETY_FAILURE = 4
+    DELETE_BAD_BACKUP_FAILURE = 5
+    DELETE_OLD_BACKUP_FAILURE = 6
+    CONTROLLED = 7
+    OPERATION_LOADING_FAILURE = 8

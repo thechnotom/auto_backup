@@ -9,6 +9,7 @@ import time
 class Operations(DefaultOps):
 
     __log = Logger.make_generic_logger()
+    __log_debug = Logger.make_generic_logger()
     __settings = import_json(fut.path_to_directory(__file__) + "/mc_server_operations_settings.json")
     __screen_name = __settings["screen_name"]
 
@@ -20,9 +21,16 @@ class Operations(DefaultOps):
         subprocess.run(["screen", "-S", Operations.__screen_name, "-X", "stuff", f"{command}\n"])
         return True
 
+
     @staticmethod
     def set_logger_func(logger_func):
         Operations.__log = logger_func
+
+
+    @staticmethod
+    def set_debug_logger_func(debug_logger_func):
+        Operations.__log_debug = debug_logger_func
+
 
     @staticmethod
     def setup(details):
@@ -37,13 +45,16 @@ class Operations(DefaultOps):
         time.sleep(Operations.__settings["save_all_delay"])
         Operations.__log("Completed setup")
 
+
     @staticmethod
     def conditional_setup(details):
         Operations.__log("No conditional_setup steps")
 
+
     @staticmethod
     def conditional_cleanup(details):
         Operations.__log("No conditional_cleanup steps")
+
 
     @staticmethod
     def cleanup(details):
@@ -53,6 +64,7 @@ class Operations(DefaultOps):
         Operations.__log("cleanup: completed save-on")
         time.sleep(Operations.__settings["save_on_delay"])
         Operations.__log("Completed cleanup")
+
 
     @staticmethod
     def final(details):
