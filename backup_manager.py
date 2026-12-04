@@ -80,10 +80,16 @@ class BackupManager():
             self.__operations = operations_module.Operations
             self.__logger.info(f"Loaded operatons package \"{operations_module_name}\" from: {operations_module_filename}")
         except Exception as e:
-            self.__logger.warning(f"Could not import operations module \"{operations_module_name}\" from: {operations_module_filename}")
-            self.__logger.warning(f"Caught: {e}")
-            if permit_module_load_failure:
-                self.__logger.warning(f"Using default local operations instead")
+            operations_provided = operations_module_name is None or operations_module_filename is None
+
+            # If operations were provided but we still caught an exception, log problem
+            if operations_provided:
+                self.__logger.warning(f"Could not import operations module \"{operations_module_name}\" from: {operations_module_filename}")
+                self.__logger.warning(f"Caught: {e}")
+            
+            # If we weren't provided operations or there was a failure that we are permitted to proceed with, use default
+            if (not operations_provided) or permit_module_load_failure:
+                self.__logger.warning(f"Using default local operations{" instead" if operations_provided else ""}")
                 self.__operations = default_operations
             else:
                 self.__exit_code = ec.OPERATION_LOADING_FAILURE
