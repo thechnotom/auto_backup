@@ -25,7 +25,7 @@ class BackupOverseer:
         except LoggerExceptions.OverrideLoggerTypeException as e:
             pass
 
-        self.managers = {}  # key: manager name; value: dict { manager, thread }
+        self.__managers = {}  # key: manager name; value: dict { manager, thread }
 
 
     @staticmethod
@@ -33,8 +33,8 @@ class BackupOverseer:
         overseer = BackupOverseer(logger)
         for details in settings["managers"]:
             manager_logger = logger
-            if details["logging"] is not None:
-                manager_logger = Logger.from_settings_dict_incl_printer(details["logging"])
+            if "logging" in details and details["logging"] is not None:
+                manager_logger = Logger.from_settings_dict(details["logging"])
             else:
                 logger_settings = overseer.logger.to_settings_dict()
                 logger_settings["logger"]["identifier"] = details["name"]
@@ -44,29 +44,29 @@ class BackupOverseer:
 
 
     def get_all_manager_names(self):
-        return list(self.managers.keys())
+        return list(self.__managers.keys())
 
 
     def get_manager_storage(self):
-        return self.managers
+        return self.__managers
 
 
     def get_manager(self, manager_name):
-        return self.managers[manager_name]["manager"]
+        return self.__managers[manager_name]["manager"]
 
 
     def get_thread(self, manager_name):
-        return self.managers[manager_name]["thread"]
+        return self.__managers[manager_name]["thread"]
 
 
     def manager_exists(self, manager_name):
-        return manager_name in self.managers
+        return manager_name in self.__managers
 
 
     def add_manager(self, manager):
         if self.manager_exists(manager.get_name()):
             return False
-        self.managers[manager.get_name()] = {
+        self.__managers[manager.get_name()] = {
             "manager": manager,
             "thread": self.__create_manager_thread(manager.get_name())
         }
@@ -80,7 +80,7 @@ class BackupOverseer:
             result = self.stop_manager(manager_name)
             if not result:
                 return False
-        self.managers.pop(manager_name)
+        self.__managers.pop(manager_name)
         return True
 
 
@@ -119,17 +119,17 @@ class BackupOverseer:
 
 
     def start_all(self):
-        for manager_name in self.managers:
+        for manager_name in self.__managers:
             self.logger.info(f"Starting manager: {manager_name}")
             self.start_manager(manager_name)
 
 
     def stop_all(self, wait_for_threads=True):
-        for manager_name in self.managers:
+        for manager_name in self.__managers:
             self.logger.info(f"Stopping manager: {manager_name}")
             self.stop_manager(manager_name, False)
         if wait_for_threads:
-            for manager_name in self.managers:
+            for manager_name in self.__managers:
                 self.logger.info(f"Waiting for manager: {manager_name}")
                 self.get_thread(manager_name).join()
                 self.logger.info(f"Manager stopped: {manager_name}")
