@@ -99,6 +99,12 @@ class BackupManager():
 
     @staticmethod
     def from_settings_dict(settings, logger=None, name=None):
+        checked_logger = logger
+        if isinstance(logger, dict):
+            checked_logger = Logger.from_settings_dict(logger)
+        elif isinstance(logger, str):
+            checked_logger = Logger.from_settings_file(logger)
+
         return BackupManager(
             src=settings["src"],
             dest_dir=settings["dest_dir"],
