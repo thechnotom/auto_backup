@@ -128,6 +128,10 @@ class BackupManager():
         )
 
 
+    def get_logger(self):
+        return self.__logger
+
+
     def get_required_logger_types():
         return self.__required_logger_types.copy()
 
@@ -414,10 +418,10 @@ class BackupManager():
             while backupManager.is_active():
                 time.sleep(1)  # sleep to prevent high CPU usage
         except KeyboardInterrupt as e:
-            backupManager.logger.info("Caught interrupt... stopping backups")
+            backupManager.get_logger().info("Caught interrupt... stopping backups")
             backupManager.stop_backup()
         except Exception as e:
-            backupManager.logger.error("An unknown exception caused the manager raise an exception")
+            backupManager.get_logger().error("An unknown exception caused the manager raise an exception")
             backupManager.logger.error(str(e))
             raise e
-        backupManager.logger.info("Program terminated")
+        backupManager.logger.get_logger().info("Program terminated")
