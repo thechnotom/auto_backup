@@ -8,6 +8,7 @@ from ..SafetyResult import SafetyResult
 
 class Operations(AbstractOperations):
 
+    __logger_set = False
     __log = Logger.make_generic_logger()
     __log_debug = Logger.make_generic_logger()
     __settings = import_json(fut.remove_path_leaf(__file__) + "/remote_destination_operations_settings.json")
@@ -21,14 +22,10 @@ class Operations(AbstractOperations):
     )
 
     @staticmethod
-    def set_logger_func(logger_func):
-        Operations.__log = logger_func
-        Operations.__remote_manager.set_logger(Operations.__log)
-
-
-    @staticmethod
-    def set_debug_logger_func(debug_logger_func):
-        Operations.__log_debug = debug_logger_func
+    def add_logger_func(logger_func):
+        if not Operations.__logger_set:
+            Operations.__log = logger_func
+            Operations.__logger_set = True
 
 
     @staticmethod

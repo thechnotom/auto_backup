@@ -5,28 +5,45 @@ from ..python_utilities import file_counting as fc
 from .abstract_operations import AbstractOperations
 from ..SafetyResult import SafetyResult
 import shutil
+import enum import Enum
 
 class Operations(AbstractOperations):
 
-    __log = Logger.make_generic_logger()
-    __log_debug = Logger.make_generic_logger()
+    __default_logger = Logger.make_generic_logger()
+    __loggers = []
     __settings = import_json(fut.remove_path_leaf(__file__) + "/local_operations_settings.json")
     __proportion_limit = __settings["proportion_limit"]
     __usage_limit = __settings["usage_limit"]
 
-    @staticmethod
-    def set_logger_func(logger_func):
-        Operations.__log = logger_func
+
+    class LoggerLevel(Enum):
+        INFO = 0
+        DEBUG = 1
 
 
     @staticmethod
-    def set_debug_logger_func(debug_logger_func):
-        Operations.__log_debug = debug_logger_func
+    def add_logger_func(logger_func):
+        Operations.__loggers[name] = logger_func
+
+
+    @staticmethod
+    def __get_logger(preferred_level):
+        try:
+            return Operations.__loggers[preferred_level]
+        except IndexError:
+            if preferred_level <= 0:
+                return __default_logger
+            return Operations.__get_logger(preferred_level - 1)
+
+
+    @staticmethod
+    def __log(preferred_level, string):
+        Operations.__get_logger(preferred_level)(string)
 
 
     @staticmethod
     def setup(details):
-        Operations.__log("Default local setup")
+        Operations.__log(Operations.LoggerLevel.INFO, "Default local setup")
 
 
     @staticmethod
@@ -56,27 +73,27 @@ class Operations(AbstractOperations):
 
     @staticmethod
     def conditional_setup(details):
-        Operations.__log("Default local conditional_setup")
+        Operations.__log(Operations.LoggerLevel.INFO, "Default local conditional_setup")
 
 
     @staticmethod
     def copy(source, destination):
-        return fut.copy(source, destination, 1, Operations.__log)
+        return fut.copy(source, destination, 1, Operations.__get_logger(Operations.LoggerLevel.INFO))
 
 
     @staticmethod
     def conditional_cleanup(details):
-        Operations.__log("Default local conditional_cleanup")
+        Operations.__log(Operations.LoggerLevel.INFO, "Default local conditional_cleanup")
 
 
     @staticmethod
     def cleanup(details):
-        Operations.__log("Default local cleanup")
+        Operations.__log(Operations.LoggerLevel.INFO, "Default local cleanup")
 
 
     @staticmethod
     def final(details):
-        Operations.__log("Default local final")
+        Operations.__log(Operations.LoggerLevel.INFO, "Default local final")
 
 
     @staticmethod
@@ -91,12 +108,12 @@ class Operations(AbstractOperations):
 
     @staticmethod
     def delete_dest(filename):
-        return fut.delete(filename, Operations.__log)
+        return fut.delete(filename, Operations.__get_logger(Operations.LoggerLevel.INFO))
 
 
     @staticmethod
     def get_src_mod_time(filename, exclusions=None, log_timestamps_after=None):
-        return fut.last_modified(filename, exclusions, log_timestamps_after, Operations.__log_debug)
+        return fut.last_modified(filename, exclusions, log_timestamps_after, Operations.__get_logger(Operations.LoggerLevel.DEBUG))
 
 
     @staticmethod

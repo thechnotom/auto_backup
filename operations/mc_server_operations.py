@@ -8,67 +8,55 @@ import time
 
 class Operations(DefaultOps):
 
-    __log = Logger.make_generic_logger()
-    __log_debug = Logger.make_generic_logger()
     __settings = import_json(fut.remove_path_leaf(__file__) + "/mc_server_operations_settings.json")
     __screen_name = __settings["screen_name"]
 
     @staticmethod
     def __run_screen_command(command):
         if "linux" not in sys.platform:
-            Operations.__log(f"Cannot execute the following screen command on \"{sys.platform}\": {command}")
+            Operations.__log(Operations.LoggerNames.INFO, f"Cannot execute the following screen command on \"{sys.platform}\": {command}")
             return False
         subprocess.run(["screen", "-S", Operations.__screen_name, "-X", "stuff", f"{command}\n"])
         return True
 
 
     @staticmethod
-    def set_logger_func(logger_func):
-        Operations.__log = logger_func
-
-
-    @staticmethod
-    def set_debug_logger_func(debug_logger_func):
-        Operations.__log_debug = debug_logger_func
-
-
-    @staticmethod
     def setup(details):
-        Operations.__log("Starting setup")
-        Operations.__log("setup: running save-off")
+        Operations.__log(Operations.LoggerNames.INFO, "Starting setup")
+        Operations.__log(Operations.LoggerNames.INFO, "setup: running save-off")
         Operations.__run_screen_command("save-off")
-        Operations.__log("setup: completed save-off")
+        Operations.__log(Operations.LoggerNames.INFO, "setup: completed save-off")
         time.sleep(Operations.__settings["save_off_delay"])
-        Operations.__log("setup: running save-all")
+        Operations.__log(Operations.LoggerNames.INFO, "setup: running save-all")
         Operations.__run_screen_command("save-all")
-        Operations.__log("setup: completed save-all")
+        Operations.__log(Operations.LoggerNames.INFO, "setup: completed save-all")
         time.sleep(Operations.__settings["save_all_delay"])
-        Operations.__log("Completed setup")
+        Operations.__log(Operations.LoggerNames.INFO, "Completed setup")
 
 
     @staticmethod
     def conditional_setup(details):
-        Operations.__log("No conditional_setup steps")
+        Operations.__log(Operations.LoggerNames.INFO, "No conditional_setup steps")
 
 
     @staticmethod
     def conditional_cleanup(details):
-        Operations.__log("No conditional_cleanup steps")
+        Operations.__log(Operations.LoggerNames.INFO, "No conditional_cleanup steps")
 
 
     @staticmethod
     def cleanup(details):
-        Operations.__log("Starting cleanup")
-        Operations.__log("cleanup: running save-on")
+        Operations.__log(Operations.LoggerNames.INFO, "Starting cleanup")
+        Operations.__log(Operations.LoggerNames.INFO, "cleanup: running save-on")
         Operations.__run_screen_command("save-on")
-        Operations.__log("cleanup: completed save-on")
+        Operations.__log(Operations.LoggerNames.INFO, "cleanup: completed save-on")
         time.sleep(Operations.__settings["save_on_delay"])
-        Operations.__log("Completed cleanup")
+        Operations.__log(Operations.LoggerNames.INFO, "Completed cleanup")
 
 
     @staticmethod
     def final(details):
-        Operations.__log("Starting final")
+        Operations.__log(Operations.LoggerNames.INFO, "Starting final")
         if details.code == rc.SUCCESS:
             if details.skipped:
                 Operations.__run_screen_command("say Backup skipped (no changes found)")
@@ -88,5 +76,5 @@ class Operations(DefaultOps):
             Operations.__run_screen_command("say Unknown result")
         
         if details.code != rc.SUCCESS:
-            Operations.__log(str(details))
-        Operations.__log("Completed final")
+            Operations.__log(Operations.LoggerNames.INFO, str(details))
+        Operations.__log(Operations.LoggerNames.INFO, "Completed final")

@@ -93,8 +93,8 @@ class BackupManager():
                 self.__operations = default_operations
             else:
                 self.__exit_code = ec.OPERATION_LOADING_FAILURE
-        self.__operations.set_logger_func(self.__logger.operation)
-        self.__operations.set_debug_logger_func(self.__logger.operation_debug)
+        self.__operations.add_logger_func(self.__logger.operation)
+        self.__operations.add_logger_func(self.__logger.operation_debug)
 
 
     @staticmethod

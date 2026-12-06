@@ -2,17 +2,8 @@ from abc import ABC, abstractmethod
 
 class AbstractOperations(ABC):
 
-    __log = print
-
     @staticmethod
-    @abstractmethod
-    def set_logger_func(logger_func):
-        pass
-
-
-    @staticmethod
-    @abstractmethod
-    def set_debug_logger_func(logger_func):
+    def add_logger_func(logger_func):
         pass
 
 
