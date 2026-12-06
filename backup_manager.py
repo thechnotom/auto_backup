@@ -408,7 +408,7 @@ class BackupManager():
 
     @staticmethod
     def run(settings, logger=None, name=None):
-        backupManager = BackupManager(settings, logger, name)
+        backupManager = BackupManager.from_settings_dict(settings, logger, name)
         backupManager.start_backup()
         try:
             while backupManager.is_active():
