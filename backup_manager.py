@@ -22,7 +22,8 @@ class BackupManager():
         backup_time=300,
         backup_consistency_failure_retry_time=30,
         backup_safety_failure_retry_time=5,
-        backup_immediately=True,
+        immediately_backup=False,
+        immediately_check=True,
         operations_module_name=None,
         operations_module_filename=None,
         permit_module_load_failure=False,
@@ -38,7 +39,8 @@ class BackupManager():
         self.__name = name
         self.__src = src
         self.__dest_dir = dest_dir
-        self.__backup_immediately = backup_immediately
+        self.__immediately_backup = immediately_backup
+        self.__immediately_check = immediately_check
         self.__backup_time = backup_time
         self.__max_num_backups = max_num_backups
         self.__backup_consistency_failure_retry_time = backup_consistency_failure_retry_time
@@ -114,7 +116,8 @@ class BackupManager():
             backup_time=settings["time"],
             backup_consistency_failure_retry_time=settings["consistency_failure_retry_time"],
             backup_safety_failure_retry_time=settings["safety_failure_retry_time"],
-            backup_immediately=settings["immediately"],
+            immediately_backup=settings["immediately_backup"],
+            immediately_check=settings["immediately_check"],
             operations_module_name=settings["operations_module_name"],
             operations_module_filename=settings["operations_module_filename"],
             allow_skip=settings["allow_skip"],
@@ -203,7 +206,8 @@ class BackupManager():
                 self.__exit_code =  ec.MISSING_SOURCE_OR_DESTINATION
                 return
             self.__status = sc.WAITING_FOR_TIMER
-            self.__timer = self.start_timer(0 if self.__backup_immediately else self.__backup_time, self.__timer_callback)
+            immediate_call = self.__immediately_backup or self.__immediately_check
+            self.__timer = self.start_timer(0 if immediate_call else self.__backup_time, self.__timer_callback)
         else:
             # Asking to stop a timer
             if is_user_interaction:
@@ -224,6 +228,10 @@ class BackupManager():
         backup_names = self.__operations.get_backup_names(self.__src, self.__dest_dir)
         destination = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir).next
         dest = sut.shorten_string(destination, 15, False, True)
+
+        # Check if the timestamp should be changed on first run
+        if self.__last_timestamp == float("int") and not self.__immediately_backup:
+            self.__last_timestamp = self.get_source_mod_time()
 
         copy_details = CopyDetails()
         copy_details.src = self.__src
