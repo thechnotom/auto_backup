@@ -28,12 +28,15 @@ class Operations(AbstractOperations):
 
     @staticmethod
     def __get_logger(preferred_level):
+        if isinstance(preferred_level, Operations.LoggerLevel):
+            preferred_level = preferred_level.value
+
         try:
             return Operations.__loggers[preferred_level]
         except IndexError:
             if preferred_level <= 0:
                 return __default_logger
-            return Operations.__get_logger(preferred_level - 1)
+            return Operations.__get_logger(preferred_level.value - 1)
 
 
     @staticmethod
