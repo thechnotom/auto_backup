@@ -236,6 +236,7 @@ class BackupManager():
         copy_result = False
         copy_skipped = False
         copy_aborted = False
+        copy_safety_failed = False
         start_timestamp = None
         copy_duration = None
         end_timestamp = None
