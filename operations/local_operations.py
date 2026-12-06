@@ -23,7 +23,7 @@ class Operations(AbstractOperations):
 
     @staticmethod
     def add_logger_func(logger_func):
-        Operations.__loggers[name] = logger_func
+        Operations.__loggers.append(logger_func)
 
 
     @staticmethod
