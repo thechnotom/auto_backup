@@ -229,7 +229,7 @@ class BackupManager():
         copy_details.src = self.__src
         copy_details.dest = destination
         copy_details.last_mod_timestamp = self.__last_timestamp
-        copy_details.init_mod_timestamp = self.get_source_mod_time()
+        copy_details.init_mod_timestamp = self.get_source_mod_time(copy_details.last_mod_timestamp)
 
         self.__operations.setup(copy_details)
 
@@ -256,7 +256,7 @@ class BackupManager():
             copy_result = self.__operations.copy(self.__src, destination)
             end_time = time.time()
             copy_duration = round(end_time - start_time, 2)
-            end_timestamp = self.get_source_mod_time(start_timestamp)
+            end_timestamp = self.get_source_mod_time()
             self.__logger.backup("Copy complete")
             self.add_message("Copy complete")
             self.__status = sc.COPY_COMPLETE
