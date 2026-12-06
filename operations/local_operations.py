@@ -81,7 +81,7 @@ class Operations(AbstractOperations):
 
     @staticmethod
     def copy(source, destination):
-        return fut.copy(source, destination, 1, Operations.__get_logger(Operations.LoggerLevel.INFO))
+        return fut.copy(source, destination, Operations.__get_logger(Operations.LoggerLevel.INFO))
 
 
     @staticmethod
