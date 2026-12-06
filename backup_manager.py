@@ -30,6 +30,7 @@ class BackupManager():
         skip_check_exclusions=None,
         permit_copy_failure=False,
         permit_copy_safety_failure=False,
+        permit_max_num_backups_adjustment_for_safety_failure=False,
         permit_bad_backup_delete_failure=False,
         permit_old_backup_delete_failure=False,
         logger=None
@@ -49,7 +50,7 @@ class BackupManager():
         self.__skip_check_exclusions = skip_check_exclusions
         self.__permit_copy_failure = permit_copy_failure
         self.__permit_copy_safety_failure = permit_copy_safety_failure
-        self.__permit_max_num_backups_adjustment_for_safety_failure = __permit_max_num_backups_adjustment_for_safety_failure
+        self.__permit_max_num_backups_adjustment_for_safety_failure = permit_max_num_backups_adjustment_for_safety_failure
         self.__permit_bad_backup_delete_failure = permit_bad_backup_delete_failure
         self.__permit_old_backup_delete_failure = permit_old_backup_delete_failure
 
