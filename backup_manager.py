@@ -230,7 +230,7 @@ class BackupManager():
         dest = sut.shorten_string(destination, 15, False, True)
 
         # Check if the timestamp should be changed on first run
-        if self.__last_timestamp == float("int") and not self.__immediately_backup:
+        if self.__last_timestamp == float("inf") and not self.__immediately_backup:
             self.__last_timestamp = self.get_source_mod_time()
 
         copy_details = CopyDetails()
