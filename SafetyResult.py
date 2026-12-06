@@ -9,7 +9,7 @@ class SafetyResult:
 
 
     def is_safe(self):
-        return self.__is_safe
+        return self.__safe
 
 
     def get_note(self):
