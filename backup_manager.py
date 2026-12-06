@@ -424,4 +424,4 @@ class BackupManager():
             backupManager.get_logger().error("An unknown exception caused the manager raise an exception")
             backupManager.logger.error(str(e))
             raise e
-        backupManager.logger.get_logger().info("Program terminated")
+        backupManager.get_logger().info("Program terminated")
