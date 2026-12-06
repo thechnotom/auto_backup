@@ -81,7 +81,7 @@ class BackupManager():
             self.__operations = operations_module.Operations
             self.__logger.info(f"Loaded operatons package \"{operations_module_name}\" from: {operations_module_filename}")
         except Exception as e:
-            operations_provided = operations_module_name is None or operations_module_filename is None
+            operations_provided = operations_module_name is not None or operations_module_filename is not None
 
             # If operations were provided but we still caught an exception, log problem
             if operations_provided:
