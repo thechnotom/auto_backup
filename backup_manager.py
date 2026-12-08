@@ -27,6 +27,7 @@ class BackupManager():
         operations_module_name=None,
         operations_module_filename=None,
         permit_module_load_failure=False,
+        operation_module_specific=None,
         allow_skip=False,
         skip_check_exclusions=None,
         permit_copy_failure=False,
@@ -98,6 +99,14 @@ class BackupManager():
                 self.__exit_code = ec.OPERATION_LOADING_FAILURE
         self.__operations.add_logger_func(self.__logger.operation)
         self.__operations.add_logger_func(self.__logger.operation_debug)
+
+        # Set operation settings
+        if isinstance(operation_module_specific, dict) and len(operation_module_specific) > 0:
+            self.__operations.set_settings_dict(operation_module_specific)
+        elif isinstance(operation_module_specific, str) and len(operation_module_specific) > 0:
+            self.__operations.import_settings(operation_module_specific)
+        else:
+            self.__operations.import_settings()
 
 
     @staticmethod

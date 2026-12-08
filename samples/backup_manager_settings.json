@@ -10,6 +10,7 @@
     "operations_module_name": "modulefile",
     "operations_module_filename": "path/to/modulefile.py",
     "permit_module_load_failure": false,
+    "operation_module_specific": {},
     "allow_skip": false,
     "skip_check_exclusions": [],
     "permit_copy_failure": true,

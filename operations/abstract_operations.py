@@ -2,6 +2,19 @@ from abc import ABC, abstractmethod
 
 class AbstractOperations(ABC):
 
+    __settings = None
+
+    @staticmethod
+    @abstractmethod
+    def import_settings(filename=None):
+        pass
+
+
+    @staticmethod
+    def set_settings_dict(settings_dict):
+        Operations.__settings = settings_dict
+
+
     @staticmethod
     def add_logger_func(logger_func):
         pass

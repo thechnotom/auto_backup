@@ -11,7 +11,7 @@ class Operations(AbstractOperations):
 
     __default_logger = Logger.make_generic_logger()
     __loggers = []
-    __settings = import_json(fut.remove_path_leaf(__file__) + "/local_operations_settings.json")
+    __settings = None
     __proportion_limit = __settings["proportion_limit"]
     __usage_limit = __settings["usage_limit"]
 
@@ -19,6 +19,19 @@ class Operations(AbstractOperations):
     class LoggerLevel(Enum):
         INFO = 0
         DEBUG = 1
+
+
+    @staticmethod
+    def import_settings(filename=None):
+        if filename is None:
+            Operations.__settings = import_json(fut.remove_path_leaf(__file__) + "/local_operations_settings.json")
+        elif fut.target_exists(filename):
+            Operations.__settings = import_json(filename)
+
+
+    @staticmethod
+    def set_settings_dict(settings_dict):
+        Operations.__settings = settings_dict
 
 
     @staticmethod
