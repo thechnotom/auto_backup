@@ -6,7 +6,7 @@ class AbstractOperations(ABC):
     _settings = None
 
     @staticmethod
-    @abstract_operations
+    @abstractoperations
     def set_settings_default():
         pass
 
