@@ -1,21 +1,29 @@
 from abc import ABC, abstractmethod
+from ..python_utilities import files as fut
 
 class AbstractOperations(ABC):
 
-    __settings = None
+    _settings = None
 
     @staticmethod
-    @abstractmethod
-    def import_settings(filename=None):
+    @abstract_operations
+    def set_settings_default():
         pass
 
 
     @staticmethod
-    def set_settings_dict(settings_dict):
-        Operations.__settings = settings_dict
+    def set_settings_filename(filename):
+        elif fut.target_exists(filename):
+            Operations._settings = import_json(filename)
 
 
     @staticmethod
+    def set_settings_dict(settings_dict):
+        Operations._settings = settings_dict
+
+
+    @staticmethod
+    @abstractmethod
     def add_logger_func(logger_func):
         pass
 

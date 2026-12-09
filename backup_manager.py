@@ -104,9 +104,9 @@ class BackupManager():
         if isinstance(operation_module_specific, dict) and len(operation_module_specific) > 0:
             self.__operations.set_settings_dict(operation_module_specific)
         elif isinstance(operation_module_specific, str) and len(operation_module_specific) > 0:
-            self.__operations.import_settings(operation_module_specific)
+            self.__operations.set_settings_filename(operation_module_specific)
         else:
-            self.__operations.import_settings()
+            self.__operations.set_settings_default()
 
 
     @staticmethod

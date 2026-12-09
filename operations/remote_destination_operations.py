@@ -10,16 +10,19 @@ class Operations(AbstractOperations):
 
     __logger_set = False
     __log = Logger.make_generic_logger()
-    __log_debug = Logger.make_generic_logger()
-    __settings = import_json(fut.remove_path_leaf(__file__) + "/remote_destination_operations_settings.json")
-    __copy_timeout = __settings["copy_timeout"]
-    __get_modification_timestamp_timeout = __settings["get_modification_timestamp_timeout"]
+    __copy_timeout = Operations._settings["copy_timeout"]
+    __get_modification_timestamp_timeout = Operations._settings["get_modification_timestamp_timeout"]
     __remote_manager = rfut.ProcessSSH(
-        __settings["user"],
-        __settings["host"],
-        __settings["default_timeout"],
+        Operations._settings["user"],
+        Operations._settings["host"],
+        Operations._settings["default_timeout"],
         __log
     )
+
+    @staticmethod
+    def set_settings_default():
+        Operations._settings = import_json(fut.remove_path_leaf(__file__) + "/remote_destination_operations_settings.json")
+
 
     @staticmethod
     def add_logger_func(logger_func):
