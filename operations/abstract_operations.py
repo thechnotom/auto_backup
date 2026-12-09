@@ -13,7 +13,7 @@ class AbstractOperations(ABC):
 
     @staticmethod
     def set_settings_filename(filename):
-        elif fut.target_exists(filename):
+        if fut.target_exists(filename):
             Operations._settings = import_json(filename)
 
 
