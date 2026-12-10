@@ -100,10 +100,10 @@ class BackupManager():
         self.__operations.add_logger_func(self.__logger.operation)
         self.__operations.add_logger_func(self.__logger.operation_debug)
 
-        # Set operation settings
-        if isinstance(operation_module_specific, dict) and len(operation_module_specific) > 0:
+        # Set operations settings
+        if isinstance(operations_module_specific, dict) and len(operations_module_specific) > 0:
             self.__operations.set_settings_dict(operations_module_specific)
-        elif isinstance(operation_module_specific, str) and len(operation_module_specific) > 0:
+        elif isinstance(operations_module_specific, str) and len(operations_module_specific) > 0:
             self.__operations.set_settings_filename(operations_module_specific)
         else:
             self.__operations.set_settings_default()
