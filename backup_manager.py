@@ -26,8 +26,8 @@ class BackupManager():
         immediately_check=True,
         operations_module_name=None,
         operations_module_filename=None,
-        permit_module_load_failure=False,
-        operation_module_specific=None,
+        permit_operations_module_load_failure=False,
+        operations_module_specific=None,
         allow_skip=False,
         skip_check_exclusions=None,
         permit_copy_failure=False,
@@ -92,7 +92,7 @@ class BackupManager():
                 self.__logger.warning(f"Caught: {e}")
             
             # If we weren't provided operations or there was a failure that we are permitted to proceed with, use default
-            if (not operations_provided) or permit_module_load_failure:
+            if (not operations_provided) or permit_operations_module_load_failure:
                 self.__logger.warning(f"Using default local operations{" instead" if operations_provided else ""}")
                 self.__operations = default_operations
             else:
@@ -102,9 +102,9 @@ class BackupManager():
 
         # Set operation settings
         if isinstance(operation_module_specific, dict) and len(operation_module_specific) > 0:
-            self.__operations.set_settings_dict(operation_module_specific)
+            self.__operations.set_settings_dict(operations_module_specific)
         elif isinstance(operation_module_specific, str) and len(operation_module_specific) > 0:
-            self.__operations.set_settings_filename(operation_module_specific)
+            self.__operations.set_settings_filename(operations_module_specific)
         else:
             self.__operations.set_settings_default()
 
@@ -131,6 +131,8 @@ class BackupManager():
             immediately_check=settings["immediately_check"],
             operations_module_name=settings["operations_module_name"],
             operations_module_filename=settings["operations_module_filename"],
+            permit_operations_module_load_failure=settings["permit_operations_module_load_failure"],
+            operations_module_specific=settings["operations_module_specific"],
             allow_skip=settings["allow_skip"],
             skip_check_exclusions=settings["skip_check_exclusions"],
             permit_copy_failure=settings["permit_copy_failure"],
