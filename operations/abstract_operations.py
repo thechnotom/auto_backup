@@ -14,17 +14,30 @@ class AbstractOperations(ABC):
     @staticmethod
     def set_settings_filename(filename):
         if fut.target_exists(filename):
-            Operations._settings = import_json(filename)
+            AbstractOperations._settings = import_json(filename)
 
 
     @staticmethod
     def set_settings_dict(settings_dict):
-        Operations._settings = settings_dict
+        AbstractOperations._settings = settings_dict
+
+
+    @staticmethod
+    def _get_setting(name):
+        if AbstractOperations._settings is not None and name in AbstractOperations._settings:
+            return AbstractOperations._settings[name]
+        else:
+            return None
 
 
     @staticmethod
     @abstractmethod
     def add_logger_func(logger_func):
+        pass
+
+
+    @staticmethod
+    def do_operations_setup():
         pass
 
 

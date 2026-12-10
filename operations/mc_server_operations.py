@@ -8,11 +8,14 @@ import time
 
 class Operations(DefaultOps):
 
-    __screen_name = Operations._settings["screen_name"]
-
     @staticmethod
     def set_settings_default():
-        _settings = import_json(fut.remove_path_leaf(__file__) + "/mc_server_operations_settings.json")
+        Operations._settings = import_json(fut.remove_path_leaf(__file__) + "/mc_server_operations_settings.json")
+
+
+    @staticmethod
+    def do_operations_setup():
+        Operations.__screen_name = Operations._get_setting("screen_name")
 
 
     @staticmethod

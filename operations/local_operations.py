@@ -11,8 +11,6 @@ class Operations(AbstractOperations):
 
     _default_logger = Logger.make_generic_logger()
     _loggers = []
-    _proportion_limit = Operations._settings["proportion_limit"]
-    _usage_limit = Operations._settings["usage_limit"]
 
     class LoggerLevel(Enum):
         INFO = 0
@@ -47,6 +45,12 @@ class Operations(AbstractOperations):
     @staticmethod
     def _log(string, preferred_level=None):
         Operations._get_logger(preferred_level)(string)
+
+
+    @staticmethod
+    def do_operations_setup():
+        Operations._proportion_limit = Operations._get_setting("proportion_limit")
+        Operations._usage_limit = Operations._get_setting("usage_limit")
 
 
     @staticmethod

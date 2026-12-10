@@ -108,6 +108,8 @@ class BackupManager():
         else:
             self.__operations.set_settings_default()
 
+        self.__operations.do_operations_setup()
+
 
     @staticmethod
     def from_settings_dict(settings, logger=None, name=None):
