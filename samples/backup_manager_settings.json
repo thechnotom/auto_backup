@@ -9,7 +9,7 @@
     "immediately_check": true,
     "operations_module_name": "modulefile",
     "operations_module_filename": "path/to/modulefile.py",
-    "permit_module_load_failure": false,
+    "permit_operations_module_load_failure": false,
     "operation_module_specific": {},
     "allow_skip": false,
     "skip_check_exclusions": [],
