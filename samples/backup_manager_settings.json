@@ -16,6 +16,7 @@
     "permit_copy_failure": true,
     "permit_copy_safety_failure": false,
     "permit_max_num_backups_adjustment_for_safety_failure": false,
+    "min_num_backups_after_adjustment_for_safety_failure": 3,
     "permit_bad_backup_delete_failure": true,
     "permit_old_backup_delete_failure": true
 }

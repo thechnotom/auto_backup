@@ -33,6 +33,7 @@ class BackupManager():
         permit_copy_failure=False,
         permit_copy_safety_failure=False,
         permit_max_num_backups_adjustment_for_safety_failure=False,
+        min_num_backups_after_adjustment_for_safety_failure=3,
         permit_bad_backup_delete_failure=False,
         permit_old_backup_delete_failure=False,
         logger=None
@@ -54,6 +55,7 @@ class BackupManager():
         self.__permit_copy_failure = permit_copy_failure
         self.__permit_copy_safety_failure = permit_copy_safety_failure
         self.__permit_max_num_backups_adjustment_for_safety_failure = permit_max_num_backups_adjustment_for_safety_failure
+        self.__min_num_backups_after_adjustment_for_safety_failure = max(1, min_num_backups_after_adjustment_for_safety_failure)
         self.__permit_bad_backup_delete_failure = permit_bad_backup_delete_failure
         self.__permit_old_backup_delete_failure = permit_old_backup_delete_failure
 
@@ -139,7 +141,8 @@ class BackupManager():
             skip_check_exclusions=settings["skip_check_exclusions"],
             permit_copy_failure=settings["permit_copy_failure"],
             permit_copy_safety_failure=settings["permit_copy_safety_failure"],
-            permit_max_num_backups_adjustment_for_safety_failure = settings["permit_max_num_backups_adjustment_for_safety_failure"],
+            permit_max_num_backups_adjustment_for_safety_failure=settings["permit_max_num_backups_adjustment_for_safety_failure"],
+            min_num_backups_after_adjustment_for_safety_failure=settings["min_num_backups_after_adjustment_for_safety_failure"],
             permit_bad_backup_delete_failure=settings["permit_bad_backup_delete_failure"],
             permit_old_backup_delete_failure=settings["permit_old_backup_delete_failure"],
             logger=logger
@@ -361,8 +364,12 @@ class BackupManager():
                 if self.__permit_max_num_backups_adjustment_for_safety_failure:
                     new_max_num_backups = len(backup_names) - 1  # Minus 1 to allow for space for new backups (before deletion)
                     self.__logger.backup(f"Attempting to work around safety failure")
-                    if new_max_num_backups < 1:
-                        self.__logger.backup(f"Unable to change maximum number of backups (must allow for at least 1 backup, new value would be {new_max_num_backups})")
+                    if new_max_num_backups < self.__min_num_backups_after_adjustment_for_safety_failure:
+                        log_string = "Unable to change maximum number of backups "
+                        log_string += f"(must allow for at least {self.__min_num_backups_after_adjustment_for_safety_failure} "
+                        log_string += f"backup{"" if self.__min_num_backups_after_adjustment_for_safety_failure == 1 else "s"}, "
+                        log_string += f"new value would be {new_max_num_backups})"
+                        self.__logger.backup(log_string)
                         self.toggle_state(False)
                         self.__exit_code = ec.SAFETY_ADJUSTMENT_FAILURE
                         return
