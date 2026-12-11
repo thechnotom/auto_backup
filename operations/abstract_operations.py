@@ -115,6 +115,12 @@ class AbstractOperations(ABC):
 
     @staticmethod
     @abstractmethod
+    def get_last_backup_mod_time(filename, exclusions, log_timestamps_after=None):
+        pass
+
+
+    @staticmethod
+    @abstractmethod
     def get_backup_names(source, dest_dir):
         pass
 

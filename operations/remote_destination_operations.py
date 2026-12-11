@@ -96,6 +96,12 @@ class Operations(AbstractOperations):
 
 
     @staticmethod
+    def get_last_backup_mod_time(filename, exclusions=None, log_timestamps_after=None):
+        # TODO: implement this properly
+        return float("-inf")
+
+
+    @staticmethod
     def get_backup_names(source, dest_dir):
         items = Operations.__remote_manager.ls(dest_dir)
         return fc.get_backup_names(source, items)

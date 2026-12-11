@@ -129,6 +129,11 @@ class Operations(AbstractOperations):
 
 
     @staticmethod
+    def get_last_backup_mod_time(filename, exclusions, log_timestamps_after=None):
+        return fut.last_modified(filename, exclusions, log_timestamps_after, Operations._get_logger(Operations.LoggerLevel.DEBUG))
+
+
+    @staticmethod
     def get_backup_names(source, dest_dir):
         items = fut.get_all_items(dest_dir)
         return fc.get_backup_names(source, items)

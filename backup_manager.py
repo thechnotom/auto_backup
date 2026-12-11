@@ -239,12 +239,13 @@ class BackupManager():
             self.__exit_code =  ec.CONTROLLED
             return
         backup_names = self.__operations.get_backup_names(self.__src, self.__dest_dir)
-        destination = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir).next
+        relevant_backup_names = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir)
+        destination = relevant_backup_names.next
         dest = sut.shorten_string(destination, 15, False, True)
 
         # Check if the timestamp should be changed on first run
-        if self.__last_timestamp == float("-inf") and not self.__immediately_backup:
-            self.__last_timestamp = self.get_source_mod_time()
+        if self.__last_timestamp == float("-inf") and not self.__immediately_backup and relevant_backup_names.last is not None:
+            self.__last_timestamp = self.__operations.get_last_backup_mod_time(relevant_backup_names.last, self.__skip_check_exclusions)
 
         copy_details = CopyDetails()
         copy_details.src = self.__src
