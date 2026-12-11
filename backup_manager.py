@@ -60,6 +60,8 @@ class BackupManager():
         self.__status = sc.INACTIVE
         self.__exit_code = None
 
+        self.__max_num_backups_adjustment_for_safety_failure_made = False
+
         # Make sure the logger (whether given or created here) has the expected logger types
         self.__required_logger_types = ["info", "warning", "error", "timer", "operation", "operation_debug", "interaction", "backup", "MESSAGE"]
         self.__logger = logger
@@ -184,6 +186,22 @@ class BackupManager():
         return self.__operations.get_src_mod_time(self.__src, self.__skip_check_exclusions, log_timestamps_after)
 
 
+    def delete_old_backups(self):
+        while True:
+            self.__status = sc.DELETING_OLD_BACKUPS
+            backup_names = self.__operations.get_backup_names(self.__src, self.__dest_dir)
+            if len(backup_names) <= self.__max_num_backups:
+                return True  # No deletions were needed, so the job is done
+            earliest_backup = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir).first
+            self.__logger.backup(f"Deleting \"{earliest_backup}\" as it is the oldest backup")
+            if not self.__operations.delete_dest(earliest_backup):
+                self.__logger.error(f"Could not delete \"{earliest_backup}\"")
+                return False
+            else:
+                self.__logger.info(f"Deleted \"{earliest_backup}\" successfully")
+                self.add_message(f"Deleted \"{sut.shorten_string(earliest_backup, 15, False, True)}\" successfully")
+
+
     def start_timer(self, seconds, callback, args=None, kargs=None):
         timer = threading.Timer(seconds, callback, args, kargs)
         timer.name = f"{self.get_name() if self.get_name() is not None else 'manager'}-timer"
@@ -242,6 +260,10 @@ class BackupManager():
         relevant_backup_names = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir)
         destination = relevant_backup_names.next
         dest = sut.shorten_string(destination, 15, False, True)
+
+        # Log potentially important details
+        if self.__max_num_backups_adjustment_for_safety_failure_made:
+            self.__logger.warning(f"A failed safety check has changed the maximum number of backups to {self.__max_num_backups}")
 
         # Check if the timestamp should be changed on first run
         if self.__last_timestamp == float("-inf") and not self.__immediately_backup and relevant_backup_names.last is not None:
@@ -309,7 +331,7 @@ class BackupManager():
             return
 
         # Check if the copy failed or the saftey check failed (and we didn't intend to skip)
-        if (not copy_result) and (not copy_safety_failed) and (not copy_skipped):
+        if ((not copy_result) or copy_safety_failed) and (not copy_skipped):
             copy_details.result = False
 
             # The copy operation itself failed
@@ -340,12 +362,14 @@ class BackupManager():
                     new_max_num_backups = len(backup_names) - 1  # Minus 1 to allow for space for new backups (before deletion)
                     self.__logger.backup(f"Attempting to work around safety failure")
                     if new_max_num_backups < 1:
-                        self.__logger.backup(f"Unable to change maximum number of backups (must allow for at least 1 backup, new value would be: {new_max_num_backups})")
+                        self.__logger.backup(f"Unable to change maximum number of backups (must allow for at least 1 backup, new value would be {new_max_num_backups})")
                         self.toggle_state(False)
                         self.__exit_code = ec.SAFETY_ADJUSTMENT_FAILURE
                         return
                     self.__logger.backup(f"Changing maximum number of backups from {self.__max_num_backups} to {new_max_num_backups}")
                     self.__max_num_backups = new_max_num_backups
+                    self.__max_num_backups_adjustment_for_safety_failure_made = True
+                    self.delete_old_backups()
                 self.__logger.timer(f"Restarting timer after copy operation safety check failed")
                 self.add_message(f"Retrying in {self.__backup_safety_failure_retry_time}s")
                 self.__start_safety_failure_retry_timer()
@@ -385,31 +409,15 @@ class BackupManager():
             self.add_message(f"Copy to \"{dest}\" successful ({copy_duration} seconds)")
 
             # Check if an older backup needs to be deleted
-            while True:
-                self.__status = sc.DELETING_OLD_BACKUPS
-                backup_names = self.__operations.get_backup_names(self.__src, self.__dest_dir)
-                if len(backup_names) <= self.__max_num_backups:
-                    break
-                earliest_backup = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir).first
-                self.__logger.backup(f"Deleting \"{earliest_backup}\" as it is the oldest backup")
-                if not self.__operations.delete_dest(earliest_backup):
-                    self.__logger.error(f"Could not delete \"{earliest_backup}\"")
-                    copy_details.result = False
-                    copy_details.code = rc.CANNOT_DELETE_OLD_BACKUP
-                    if not self.__permit_old_backup_delete_failure:
-                        self.__logger.error(f"Cancelling backup since old backups could not be cleared")
-                        self.toggle_state(False)
-                        self.__operations.final(copy_details)
-                        self.__exit_code = ec.DELETE_OLD_BACKUP_FAILURE
-                        return
-                    break
-                else:
-                    self.__logger.info(f"Deleted \"{earliest_backup}\" successfully")
-                    self.add_message(f"Deleted \"{sut.shorten_string(earliest_backup, 15, False, True)}\" successfully")
-
-        else:
-            self.__logger.info("Copy skipped")
-            self.add_message("Copy skipped")
+            if not self.delete_old_backups():
+                copy_details.result = False
+                copy_details.code = rc.CANNOT_DELETE_OLD_BACKUP
+                if not self.__permit_old_backup_delete_failure:
+                    self.__logger.error(f"Cancelling backup since old backups could not be cleared")
+                    self.toggle_state(False)
+                    self.__operations.final(copy_details)
+                    self.__exit_code = ec.DELETE_OLD_BACKUP_FAILURE
+                    return
 
         copy_details.result = True
         copy_details.code = rc.SUCCESS
