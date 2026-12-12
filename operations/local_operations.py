@@ -17,40 +17,40 @@ class Operations(AbstractOperations):
         DEBUG = 1
 
 
-    @staticmethod
-    def set_settings_default():
-        Operations._settings = import_json(fut.remove_path_leaf(__file__) + "/local_operations_settings.json")
+    @classmethod
+    def set_settings_default(cls):
+        cls._settings = import_json(fut.remove_path_leaf(__file__) + "/local_operations_settings.json")
 
 
-    @staticmethod
-    def add_logger_func(logger_func):
-        Operations._loggers.append(logger_func)
+    @classmethod
+    def add_logger_func(cls, logger_func):
+        cls._loggers.append(logger_func)
 
 
-    @staticmethod
-    def _get_logger(preferred_level=None):
+    @classmethod
+    def _get_logger(cls, preferred_level=None):
         if isinstance(preferred_level, Operations.LoggerLevel):
             preferred_level = preferred_level.value
         elif preferred_level is None:
             preferred_level = next(iter(Operations.LoggerLevel)).value
 
         try:
-            return Operations._loggers[preferred_level]
+            return cls._loggers[preferred_level]
         except IndexError:
             if preferred_level <= 0:
                 return _default_logger
-            return Operations._get_logger(preferred_level.value - 1)
+            return cls._get_logger(preferred_level.value - 1)
 
 
-    @staticmethod
-    def _log(string, preferred_level=None):
-        Operations._get_logger(preferred_level)(string)
+    @classmethod
+    def _log(cls, string, preferred_level=None):
+        cls._get_logger(preferred_level)(string)
 
 
-    @staticmethod
-    def do_operations_setup():
-        Operations._proportion_limit = Operations._get_setting("proportion_limit")
-        Operations._usage_limit = Operations._get_setting("usage_limit")
+    @classmethod
+    def do_operations_setup(cls):
+        cls._proportion_limit = Operations._get_setting("proportion_limit")
+        cls._usage_limit = Operations._get_setting("usage_limit")
 
 
     @staticmethod

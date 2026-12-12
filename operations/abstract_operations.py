@@ -5,27 +5,27 @@ class AbstractOperations(ABC):
 
     _settings = None
 
-    @staticmethod
+    @classmethod
     @abstractmethod
-    def set_settings_default():
+    def set_settings_default(cls):
         pass
 
 
-    @staticmethod
-    def set_settings_filename(filename):
+    @classmethod
+    def set_settings_filename(cls, filename):
         if fut.target_exists(filename):
-            AbstractOperations._settings = import_json(filename)
+            cls._settings = import_json(filename)
 
 
-    @staticmethod
-    def set_settings_dict(settings_dict):
-        AbstractOperations._settings = settings_dict
+    @classmethod
+    def set_settings_dict(cls, settings_dict):
+        cls._settings = settings_dict
 
 
-    @staticmethod
-    def _get_setting(name):
-        if AbstractOperations._settings is not None and name in AbstractOperations._settings:
-            return AbstractOperations._settings[name]
+    @classmethod
+    def _get_setting(cls, name):
+        if cls._settings is not None and name in cls._settings:
+            return cls._settings[name]
         else:
             return None
 

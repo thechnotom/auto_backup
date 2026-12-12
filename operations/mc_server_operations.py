@@ -8,14 +8,14 @@ import time
 
 class Operations(DefaultOps):
 
-    @staticmethod
-    def set_settings_default():
-        Operations._settings = import_json(fut.remove_path_leaf(__file__) + "/mc_server_operations_settings.json")
+    @classmethod
+    def set_settings_default(cls):
+        cls._settings = import_json(fut.remove_path_leaf(__file__) + "/mc_server_operations_settings.json")
 
 
-    @staticmethod
-    def do_operations_setup():
-        Operations.__screen_name = Operations._get_setting("screen_name")
+    @classmethod
+    def do_operations_setup(cls):
+        cls.__screen_name = Operations._get_setting("screen_name")
 
 
     @staticmethod
@@ -23,7 +23,7 @@ class Operations(DefaultOps):
         if "linux" not in sys.platform:
             Operations._log(f"Cannot execute the following screen command on \"{sys.platform}\": {command}")
             return False
-        subprocess.run(["screen", "-S", Operations.__screen_name, "-X", "stuff", f"{command}\n"])
+        subprocess.run(["screen", "-S", cls.__screen_name, "-X", "stuff", f"{command}\n"])
         return True
 
 
