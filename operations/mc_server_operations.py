@@ -22,8 +22,8 @@ class Operations(DefaultOps):
         cls.__save_on_delay = cls._get_setting("save_on_delay")
 
 
-    @staticmethod
-    def __run_screen_command(command):
+    @classmethod
+    def __run_screen_command(cls, command):
         if "linux" not in sys.platform:
             Operations._log(f"Cannot execute the following screen command on \"{sys.platform}\": {command}")
             return False
