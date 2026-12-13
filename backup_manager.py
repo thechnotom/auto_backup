@@ -101,6 +101,8 @@ class BackupManager():
                 self.__operations = default_operations
             else:
                 self.__exit_code = ec.OPERATION_LOADING_FAILURE
+                return
+
         self.__operations.add_logger_func(self.__logger.operation)
         self.__operations.add_logger_func(self.__logger.operation_debug)
 
@@ -459,6 +461,9 @@ class BackupManager():
     @staticmethod
     def run(settings, logger=None, name=None):
         backupManager = BackupManager.from_settings_dict(settings, logger, name)
+        if backupManager.get_exit_code() != ExitCodes.CLEAN:
+            lg.Logger.log(f"Could not complete setup (exit code: {backupManager.get_exit_code().name})", logger)
+            return
         backupManager.start_backup()
         try:
             while backupManager.is_active():
@@ -470,4 +475,4 @@ class BackupManager():
             backupManager.get_logger().error("An unknown exception caused the manager raise an exception")
             backupManager.logger.error(str(e))
             raise e
-        backupManager.get_logger().info("Program terminated")
+        backupManager.get_logger().info(f"Program terminated (exit code: {backupManager.get_exit_code().name})")
