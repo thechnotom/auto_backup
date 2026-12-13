@@ -63,23 +63,23 @@ class Operations(AbstractOperations):
         return details.init_mod_timestamp > details.last_mod_timestamp
 
 
-    @staticmethod
-    def check_safety(details, backup_directory):
+    @classmethod
+    def check_safety(cls, details, backup_directory):
         source_size = fut.get_target_size(details.src)
 
         # Check that the source isn't a given proportion of the remaining space
-        space_allowance = shutil.disk_usage(backup_directory).free * Operations._proportion_limit
+        space_allowance = shutil.disk_usage(backup_directory).free * cls._proportion_limit
         if source_size > space_allowance:
-            return SafetyResult(False, f"Source size exceeds the proportion of free space permitted ({Operations._proportion_limit}, {space_allowance} bytes)")
+            return SafetyResult(False, f"Source size exceeds the proportion of free space permitted ({cls._proportion_limit}, {space_allowance} bytes)")
 
         # Check that the backup directory won't exceed the given number of bytes
-        if Operations._usage_limit == -1:
+        if cls._usage_limit == -1:
             return SafetyResult(True)
         final_backup_dir_size = fut.get_target_size(backup_directory) + source_size
-        is_safe = final_backup_dir_size < Operations._usage_limit
+        is_safe = final_backup_dir_size < cls._usage_limit
         reason = None
         if not is_safe:
-            reason = f"Predicted backup directory size of {final_backup_dir_size} bytes exceeds limit of {Operations._usage_limit} bytes"
+            reason = f"Predicted backup directory size of {final_backup_dir_size} bytes exceeds limit of {cls._usage_limit} bytes"
         return SafetyResult(is_safe, reason)
 
 

@@ -15,7 +15,11 @@ class Operations(DefaultOps):
 
     @classmethod
     def do_operations_setup(cls):
-        cls.__screen_name = Operations._get_setting("screen_name")
+        super().do_operations_setup()
+        cls.__screen_name = cls._get_setting("screen_name")
+        cls.__save_off_delay = cls._get_setting("save_off_delay")
+        cls.__save_all_delay = cls._get_setting("save_all_delay")
+        cls.__save_on_delay = cls._get_setting("save_on_delay")
 
 
     @staticmethod
@@ -27,17 +31,17 @@ class Operations(DefaultOps):
         return True
 
 
-    @staticmethod
+    @classmethod
     def setup(details):
         Operations._log("Starting setup")
         Operations._log("setup: running save-off")
         Operations.__run_screen_command("save-off")
         Operations._log("setup: completed save-off")
-        time.sleep(Operations._settings["save_off_delay"])
+        time.sleep(cls.__save_off_delay)
         Operations._log("setup: running save-all")
         Operations.__run_screen_command("save-all")
         Operations._log("setup: completed save-all")
-        time.sleep(Operations._settings["save_all_delay"])
+        time.sleep(cls.__save_all_delay)
         Operations._log("Completed setup")
 
 
@@ -51,13 +55,13 @@ class Operations(DefaultOps):
         Operations._log("No conditional_cleanup steps")
 
 
-    @staticmethod
-    def cleanup(details):
+    @classmethod
+    def cleanup(cls, details):
         Operations._log("Starting cleanup")
         Operations._log("cleanup: running save-on")
         Operations.__run_screen_command("save-on")
         Operations._log("cleanup: completed save-on")
-        time.sleep(Operations._settings["save_on_delay"])
+        time.sleep(cls.__save_on_delay)
         Operations._log("Completed cleanup")
 
 
