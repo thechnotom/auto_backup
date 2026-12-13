@@ -32,7 +32,7 @@ class Operations(DefaultOps):
 
 
     @classmethod
-    def setup(details):
+    def setup(cls, details):
         Operations._log("Starting setup")
         Operations._log("setup: running save-off")
         Operations.__run_screen_command("save-off")
