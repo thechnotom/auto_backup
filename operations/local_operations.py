@@ -49,8 +49,8 @@ class Operations(AbstractOperations):
 
     @classmethod
     def do_operations_setup(cls):
-        cls._proportion_limit = Operations._get_setting("proportion_limit")
-        cls._usage_limit = Operations._get_setting("usage_limit")
+        cls._proportion_limit = cls._get_setting("proportion_limit")
+        cls._usage_limit = cls._get_setting("usage_limit")
 
 
     @staticmethod
