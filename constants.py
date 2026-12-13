@@ -22,6 +22,7 @@ class StatusCodes(Enum):
 
 
 class ExitCodes(Enum):
+    NOT_SET = -1
     CLEAN = 0
     MISSING_SOURCE_OR_DESTINATION = 1
     UNEXPECTED_ERROR = 2
