@@ -59,7 +59,7 @@ class BackupManager():
         self.__permit_bad_backup_delete_failure = permit_bad_backup_delete_failure
         self.__permit_old_backup_delete_failure = permit_old_backup_delete_failure
 
-        self.__status = sc.INACTIVE
+        self.__status = sc.SETTING_UP
         self.__exit_code = ec.NOT_SET
 
         self.__max_num_backups_adjustment_for_safety_failure_made = False
@@ -115,6 +115,8 @@ class BackupManager():
             self.__operations.set_settings_default()
 
         self.__operations.do_operations_setup()
+
+        self.__status = sc.SETUP_COMPLETE
 
 
     @staticmethod
@@ -461,7 +463,7 @@ class BackupManager():
     @staticmethod
     def run(settings, logger=None, name=None):
         backupManager = BackupManager.from_settings_dict(settings, logger, name)
-        if backupManager.get_exit_code() != ec.NOT_SET:
+        if backupManager.get_status() == sc.SETTING_UP:
             lg.Logger.log(f"Could not complete setup (exit code: {backupManager.get_exit_code().name})", logger)
             return
         backupManager.start_backup()

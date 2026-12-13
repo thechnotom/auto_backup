@@ -12,13 +12,15 @@ class ResultCodes(Enum):
 
 class StatusCodes(Enum):
     ERROR = -1
-    INACTIVE = 1
-    WAITING_FOR_TIMER = 2
-    WAITING_FOR_TIMER_AFTER_SKIP = 3
-    WAITING_FOR_RETRY = 4
-    COPYING = 5
-    COPY_COMPLETE = 6
-    DELETING_OLD_BACKUPS = 7
+    SETTING_UP = 0
+    SETUP_COMPLETE = 1
+    INACTIVE = 2
+    WAITING_FOR_TIMER = 3
+    WAITING_FOR_TIMER_AFTER_SKIP = 4
+    WAITING_FOR_RETRY = 5
+    COPYING = 6
+    COPY_COMPLETE = 7
+    DELETING_OLD_BACKUPS = 8
 
 
 class ExitCodes(Enum):
