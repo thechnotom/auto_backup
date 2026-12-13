@@ -461,7 +461,7 @@ class BackupManager():
     @staticmethod
     def run(settings, logger=None, name=None):
         backupManager = BackupManager.from_settings_dict(settings, logger, name)
-        if backupManager.get_exit_code() != ExitCodes.CLEAN:
+        if backupManager.get_exit_code() != ec.CLEAN:
             lg.Logger.log(f"Could not complete setup (exit code: {backupManager.get_exit_code().name})", logger)
             return
         backupManager.start_backup()
