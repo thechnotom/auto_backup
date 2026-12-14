@@ -87,5 +87,5 @@ class Operations(DefaultOps):
             Operations.__run_screen_command("say Unknown result")
         
         if details.code != rc.SUCCESS:
-            Operations._log(Operations.LoggerLevel.INFO, str(details))
+            Operations._log(f"Unsuccessful return code: {str(details.code)}", Operations.LoggerLevel.INFO)
         Operations._log("Completed final")
