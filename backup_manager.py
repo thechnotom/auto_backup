@@ -366,7 +366,10 @@ class BackupManager():
                     self.__exit_code = ec.COPY_SAFETY_FAILURE
                     return
                 if self.__permit_max_num_backups_adjustment_for_safety_failure:
-                    new_max_num_backups = len(backup_names) - 1  # Minus 1 to allow for space for new backups (before deletion)
+                    new_max_num_backups = min(
+                        len(backup_names) - 1,  # Minus 1 to allow for space for new backups (before deletion)
+                        self.max_num_backups - 1
+                    )
                     self.__logger.backup(f"Attempting to work around safety failure")
                     if new_max_num_backups < self.__min_num_backups_after_adjustment_for_safety_failure:
                         log_string = "Unable to change maximum number of backups "
