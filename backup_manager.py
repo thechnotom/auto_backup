@@ -380,7 +380,7 @@ class BackupManager():
                         log_string = "Unable to change maximum number of backups "
                         log_string += f"(must allow for at least {self.__min_num_backups_after_adjustment_for_safety_failure} "
                         log_string += f"backup{"" if self.__min_num_backups_after_adjustment_for_safety_failure == 1 else "s"} "
-                        log_string += f"and be smaller than the current maximum ({self.__max_num_backups}), "
+                        log_string += f"and be smaller than the current maximum of {self.__max_num_backups}, "
                         log_string += f"new value would be {new_max_num_backups})"
                         self.__logger.backup(log_string)
                         self.toggle_state(False)
