@@ -369,7 +369,7 @@ class BackupManager():
                     return
                 if self.__permit_max_num_backups_adjustment_for_safety_failure:
                     # Determine how much to reduce the max number of backups by
-                    new_max_num_backups = calculate_num_backups_possible(
+                    new_max_num_backups = self.__operations.calculate_num_backups_possible(
                         self.__src,
                         backup_names,
                         self.__max_num_backups,
