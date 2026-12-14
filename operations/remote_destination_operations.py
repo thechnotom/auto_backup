@@ -46,7 +46,7 @@ class Operations(AbstractOperations):
 
 
     @staticmethod
-    def check_safety(details):
+    def check_safety(details, backup_directory, max_backup_directory_size):
         return SafetyResult(True)
 
 
@@ -110,3 +110,8 @@ class Operations(AbstractOperations):
     @staticmethod
     def get_relevant_backup_names(source, backup_names, dest_dir):
         return fc.get_relevant_backup_names(source, backup_names, dest_dir)
+
+
+    @staticmethod
+    def calculate_num_backups_possible(source, backup_filenames, curr_max_num_backups, max_backup_directory_size):
+        return curr_max_num_backups - 1

@@ -2,6 +2,7 @@
     "src": "source",
     "dest_dir": "destination",
     "max_num_backups": 5,
+    "max_backup_directory_size": 1000000000,
     "time": 300,
     "consistency_failure_retry_time": 30,
     "safety_failure_retry_time": 5,

@@ -55,7 +55,7 @@ class AbstractOperations(ABC):
 
     @staticmethod
     @abstractmethod
-    def check_safety(details, backup_directory):
+    def check_safety(details, backup_directory, max_backup_directory_size):
         pass
 
 
@@ -128,4 +128,10 @@ class AbstractOperations(ABC):
     @staticmethod
     @abstractmethod
     def get_relevant_backup_names(source, backup_names, dest_dir):
+        pass
+
+
+    @staticmethod
+    @abstractmethod
+    def calculate_num_backups_possible(self, source, backup_filenames, curr_max_num_backups, max_size):
         pass

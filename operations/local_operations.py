@@ -50,7 +50,6 @@ class Operations(AbstractOperations):
     @classmethod
     def do_operations_setup(cls):
         cls._proportion_limit = cls._get_setting("proportion_limit")
-        cls._usage_limit = cls._get_setting("usage_limit")
 
 
     @staticmethod
@@ -64,7 +63,7 @@ class Operations(AbstractOperations):
 
 
     @classmethod
-    def check_safety(cls, details, backup_directory):
+    def check_safety(cls, details, backup_directory, max_backup_directory_size):
         source_size = fut.get_target_size(details.src)
 
         # Check that the source isn't a given proportion of the remaining space
@@ -73,13 +72,13 @@ class Operations(AbstractOperations):
             return SafetyResult(False, f"Source size exceeds the proportion of free space permitted ({cls._proportion_limit}, {space_allowance} bytes)")
 
         # Check that the backup directory won't exceed the given number of bytes
-        if cls._usage_limit == -1:
+        if max_backup_directory_size == -1:
             return SafetyResult(True)
         final_backup_dir_size = fut.get_target_size(backup_directory) + source_size
-        is_safe = final_backup_dir_size < cls._usage_limit
+        is_safe = final_backup_dir_size < max_backup_directory_size
         reason = None
         if not is_safe:
-            reason = f"Predicted backup directory size of {final_backup_dir_size} bytes exceeds limit of {cls._usage_limit} bytes"
+            reason = f"Predicted backup directory size of {final_backup_dir_size} bytes exceeds limit of {max_backup_directory_size} bytes"
         return SafetyResult(is_safe, reason)
 
 
@@ -142,3 +141,21 @@ class Operations(AbstractOperations):
     @staticmethod
     def get_relevant_backup_names(source, backup_names, dest_dir):
         return fc.get_relevant_backup_names(source, backup_names, dest_dir)
+
+
+    @staticmethod
+    def calculate_num_backups_possible(source, backup_filenames, curr_max_num_backups, max_backup_directory_size):
+        source_size = fut.get_target_size(source)
+        sizes = fut.get_sizes_of_targets_as_list(backup_filenames, Operations._get_logger(Operations.LoggerLevel.DEBUG))
+        current_size = source_size  # Include source size to account for the need to have it copied before deleting older backups
+        for i in range(0, len(backup_filenames)):
+            if sizes[i] >= 0:
+                current_size += sizes[i]
+                if current_size > max_backup_directory_size:
+                    # We found the point which puts the backup directory over the max size
+                    return min(i - 1, curr_max_num_backups)
+            else:
+                self._log(f"Could not check file size while calculating the number of backups possible: {backup_filenames[i]}")
+        
+        # The current backup directory does not exceed the max size
+        return curr_max_num_backups

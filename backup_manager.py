@@ -19,6 +19,7 @@ class BackupManager():
         dest_dir,
         name=None,
         max_num_backups=5,
+        max_backup_directory_size=1000000000,
         backup_time=300,
         backup_consistency_failure_retry_time=30,
         backup_safety_failure_retry_time=5,
@@ -45,6 +46,7 @@ class BackupManager():
         self.__immediately_check = immediately_check
         self.__backup_time = backup_time
         self.__max_num_backups = max_num_backups
+        self.__max_backup_directory_size = max_backup_directory_size
         self.__backup_consistency_failure_retry_time = backup_consistency_failure_retry_time
         self.__backup_safety_failure_retry_time = backup_safety_failure_retry_time
         self.__active = False
@@ -65,7 +67,7 @@ class BackupManager():
         self.__max_num_backups_adjustment_for_safety_failure_made = False
 
         # Make sure the logger (whether given or created here) has the expected logger types
-        self.__required_logger_types = ["info", "warning", "error", "timer", "operation", "operation_debug", "interaction", "backup", "MESSAGE"]
+        self.__required_logger_types = ["info", "warning", "error", "debug", "timer", "operation", "operation_debug", "interaction", "backup", "MESSAGE"]
         self.__logger = logger
         if self.__logger is None:
             self.__logger = lg.Logger(
@@ -293,7 +295,7 @@ class BackupManager():
         end_timestamp = None
 
         will_skip_copy = self.__allow_skip and (not self.__operations.check_need(copy_details))
-        safety_result = self.__operations.check_safety(copy_details, self.__dest_dir)
+        safety_result = self.__operations.check_safety(copy_details, self.__dest_dir, self.__max_backup_directory_size)
         will_abort_copy = not safety_result.is_safe()
         if (not will_skip_copy) and (not will_abort_copy):
             # Copy the file to a backup
@@ -366,15 +368,19 @@ class BackupManager():
                     self.__exit_code = ec.COPY_SAFETY_FAILURE
                     return
                 if self.__permit_max_num_backups_adjustment_for_safety_failure:
-                    new_max_num_backups = min(
-                        len(backup_names) - 1,  # Minus 1 to allow for space for new backups (before deletion)
-                        self.max_num_backups - 1
+                    # Determine how much to reduce the max number of backups by
+                    new_max_num_backups = calculate_num_backups_possible(
+                        self.__src,
+                        backup_names,
+                        self.__max_num_backups,
+                        self.__max_backup_directory_size
                     )
                     self.__logger.backup(f"Attempting to work around safety failure")
-                    if new_max_num_backups < self.__min_num_backups_after_adjustment_for_safety_failure:
+                    if new_max_num_backups < self.__min_num_backups_after_adjustment_for_safety_failure or new_max_num_backups >= self.__max_num_backups:
                         log_string = "Unable to change maximum number of backups "
                         log_string += f"(must allow for at least {self.__min_num_backups_after_adjustment_for_safety_failure} "
-                        log_string += f"backup{"" if self.__min_num_backups_after_adjustment_for_safety_failure == 1 else "s"}, "
+                        log_string += f"backup{"" if self.__min_num_backups_after_adjustment_for_safety_failure == 1 else "s"} "
+                        log_string += f"and be smaller than the current maximum ({self.__max_num_backups}), "
                         log_string += f"new value would be {new_max_num_backups})"
                         self.__logger.backup(log_string)
                         self.toggle_state(False)
