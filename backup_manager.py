@@ -127,7 +127,7 @@ class BackupManager():
         # Helps ensure safety checks and consequent adjustments are valid
         if source_and_dest_exist():
             deletion_result = self.delete_old_backups():
-            if deletion_result.success:
+            if deletion_result.is_success():
                 self.__logger.info(f"Deleted {deletion_result.get_num()} backup{sut.add_s(deletion_result.get_num())} at setup")
             else:
                 # Don't permit this failure, even if settings permit deletion failures
