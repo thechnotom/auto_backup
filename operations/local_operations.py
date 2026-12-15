@@ -162,5 +162,5 @@ class Operations(AbstractOperations):
                 Operations._log(f"Could not check file size while calculating the number of backups possible: {backup_filenames[i]}")
         
         # The current backup directory does not exceed the max size
-        Operations._log(f"The current backup directory does not exceed the maximum permited size", OPerations.LoggerLevel.DEBUG)
+        Operations._log(f"The current backup directory does not exceed the maximum permited size", Operations.LoggerLevel.DEBUG)
         return curr_max_num_backups
