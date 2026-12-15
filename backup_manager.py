@@ -225,7 +225,7 @@ class BackupManager():
             if len(backup_names) <= self.__max_num_backups:
                 return DeletionResult(num_deletions, True)  # No deletions were needed this iteration, so the job is done
             earliest_backup = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir).first
-            self.__logger.backup(f"Deleting \"{earliest_backup}\" as it is the oldest backup")
+            self.__logger.info(f"Deleting \"{earliest_backup}\" as it is the oldest backup")
             if not self.__operations.delete_dest(earliest_backup):
                 self.__logger.error(f"Could not delete \"{earliest_backup}\"")
                 return DeletionResult(num_deletions, False)
