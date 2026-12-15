@@ -134,6 +134,7 @@ class BackupManager():
             dest_dir=settings["dest_dir"],
             name=name,
             max_num_backups=settings["max_num_backups"],
+            max_backup_directory_size=settings["max_backup_directory_size"],
             backup_time=settings["time"],
             backup_consistency_failure_retry_time=settings["consistency_failure_retry_time"],
             backup_safety_failure_retry_time=settings["safety_failure_retry_time"],
