@@ -5,6 +5,7 @@ from .constants import ResultCodes as rc
 from .constants import StatusCodes as sc
 from .constants import ExitCodes as ec
 from .operations.local_operations import Operations as default_operations
+from .DeletionResult import DeletionResult
 import sys
 import threading
 import time
@@ -118,6 +119,18 @@ class BackupManager():
 
         self.__operations.do_operations_setup()
 
+        # Check if the max_num_backups and current number of backups are in agreement
+        # Helps ensure safety checks and consequent adjustments are valid
+        if source_and_dest_exist():
+            deletion_result = self.delete_old_backups():
+            if deletion_result.success:
+                self.__logger.info(f"Deleted {deletion_result.get_num()} backup{sut.add_s(deletion_result.get_num())} at setup")
+            else:
+                # Don't permit this failure, even if settings permit deletion failures
+                self.__logger.error(f"Failed to delete excess backups at setup (successfully deleted {deletion_result.get_num()})")
+                self.__exit_code = ec.DELETE_OLD_BACKUP_FAILURE
+                return
+
         self.__status = sc.SETUP_COMPLETE
 
 
@@ -192,22 +205,28 @@ class BackupManager():
         return self.__operations.dest_exists(self.__dest_dir)
 
 
+    def source_and_dest_exist(self):
+        return self.source_exists() and self.dest_exists()
+
+
     def get_source_mod_time(self, log_timestamps_after=None):
         return self.__operations.get_src_mod_time(self.__src, self.__skip_check_exclusions, log_timestamps_after)
 
 
     def delete_old_backups(self):
+        num_deletions = 0
         while True:
             self.__status = sc.DELETING_OLD_BACKUPS
             backup_names = self.__operations.get_backup_names(self.__src, self.__dest_dir)
             if len(backup_names) <= self.__max_num_backups:
-                return True  # No deletions were needed, so the job is done
+                return DeletionResult(num_deletions, True)  # No deletions were needed this iteration, so the job is done
             earliest_backup = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir).first
             self.__logger.backup(f"Deleting \"{earliest_backup}\" as it is the oldest backup")
             if not self.__operations.delete_dest(earliest_backup):
                 self.__logger.error(f"Could not delete \"{earliest_backup}\"")
-                return False
+                return DeletionResult(num_deletions, False)
             else:
+                num_deletions += 1
                 self.__logger.info(f"Deleted \"{earliest_backup}\" successfully")
                 self.add_message(f"Deleted \"{sut.shorten_string(earliest_backup, 15, False, True)}\" successfully")
 
@@ -240,7 +259,7 @@ class BackupManager():
         if not self.is_active():
             # Asking to start a timer
             self.__logger.interaction("Starting timer")
-            if not self.source_exists() or not self.dest_exists():
+            if not self.source_and_dest_exist():
                 self.__logger.error(f"Source \"{self.__src}\" and/or destination \"{self.__dest_dir}\" does not exist")
                 self.add_message("Missing source and/or destination")
                 self.__status = sc.ERROR
@@ -260,7 +279,7 @@ class BackupManager():
 
     def __timer_callback(self):
         self.__logger.timer("Timer complete")
-        if not self.source_exists() or not self.dest_exists():
+        if not self.source_and_dest_exist():
             self.__logger.error(f"Source \"{self.__src}\" and/or destination \"{self.__dest_dir}\" does not exist")
             self.add_message("Missing source and/or destination")
             self.__start_consistency_failure_retry_timer()
@@ -368,6 +387,9 @@ class BackupManager():
                     self.toggle_state(False)
                     self.__exit_code = ec.COPY_SAFETY_FAILURE
                     return
+                
+                # Try to adjust the maximum number of backups to permit further backups
+                # Failure to succeed in any step of the adjustment process should cause backups to cease
                 if self.__permit_max_num_backups_adjustment_for_safety_failure:
                     # Determine how much to reduce the max number of backups by
                     new_max_num_backups = self.__operations.calculate_num_backups_possible(
@@ -377,20 +399,33 @@ class BackupManager():
                         self.__max_backup_directory_size
                     )
                     self.__logger.backup(f"Attempting to work around safety failure")
-                    if new_max_num_backups < self.__min_num_backups_after_adjustment_for_safety_failure or new_max_num_backups >= self.__max_num_backups:
+                    
+                    # Determine if the calculated number of backups is permissible
+                    if (
+                        new_max_num_backups < self.__min_num_backups_after_adjustment_for_safety_failure
+                        or new_max_num_backups >= self.__max_num_backups
+                    ):
                         log_string = "Unable to change maximum number of backups "
                         log_string += f"(must allow for at least {self.__min_num_backups_after_adjustment_for_safety_failure} "
-                        log_string += f"backup{"" if self.__min_num_backups_after_adjustment_for_safety_failure == 1 else "s"} "
+                        log_string += f"backup{sut.add_s(self.__min_num_backups_after_adjustment_for_safety_failure)} "
                         log_string += f"and be smaller than the current maximum of {self.__max_num_backups}, "
                         log_string += f"new value would be {new_max_num_backups})"
-                        self.__logger.backup(log_string)
+                        self.__logger.error(log_string)
                         self.toggle_state(False)
                         self.__exit_code = ec.SAFETY_ADJUSTMENT_FAILURE
                         return
+                    
                     self.__logger.backup(f"Changing maximum number of backups from {self.__max_num_backups} to {new_max_num_backups}")
                     self.__max_num_backups = new_max_num_backups
                     self.__max_num_backups_adjustment_for_safety_failure_made = True
-                    self.delete_old_backups()
+
+                    # Try to delete excess backups
+                    if not self.delete_old_backups().is_success():
+                        self.__logger.error("Could not delete old backups to account for adjustment")
+                        self.toggle_state(False)
+                        self.__exit_code = ec.DELETE_OLD_BACKUP_FAILURE
+                        return
+
                 self.__logger.timer(f"Restarting timer after copy operation safety check failed")
                 self.add_message(f"Retrying in {self.__backup_safety_failure_retry_time}s")
                 self.__start_safety_failure_retry_timer()
@@ -430,15 +465,18 @@ class BackupManager():
             self.add_message(f"Copy to \"{dest}\" successful ({copy_duration} seconds)")
 
             # Check if an older backup needs to be deleted
-            if not self.delete_old_backups():
+            if num_deletions := self.delete_old_backups() < 0:
                 copy_details.result = False
                 copy_details.code = rc.CANNOT_DELETE_OLD_BACKUP
+                self.__logger.warning(f"Deleted {(-1) * num_deletions} before failure")
                 if not self.__permit_old_backup_delete_failure:
                     self.__logger.error(f"Cancelling backup since old backups could not be cleared")
                     self.toggle_state(False)
                     self.__operations.final(copy_details)
                     self.__exit_code = ec.DELETE_OLD_BACKUP_FAILURE
                     return
+                else:
+                    self.__logger.warning(f"Deletion failure permitted")
 
         copy_details.result = True
         copy_details.code = rc.SUCCESS
