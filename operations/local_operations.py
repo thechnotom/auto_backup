@@ -135,7 +135,7 @@ class Operations(AbstractOperations):
     @staticmethod
     def get_backup_names(source, dest_dir):
         items = fut.get_all_items(dest_dir)
-        return fc.get_backup_names(source, items)
+        return fc.get_backup_names(source, items, do_sorting=True)
 
 
     @staticmethod
