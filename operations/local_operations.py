@@ -153,9 +153,14 @@ class Operations(AbstractOperations):
                 current_size += sizes[i]
                 if current_size > max_backup_directory_size:
                     # We found the point which puts the backup directory over the max size
+                    Operations._log(
+                        f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i - 1: {i - 1}",
+                        Operations.LoggerLevel.DEBUG
+                    )
                     return min(i - 1, curr_max_num_backups)
             else:
                 Operations._log(f"Could not check file size while calculating the number of backups possible: {backup_filenames[i]}")
         
         # The current backup directory does not exceed the max size
+        Operations._log(f"The current backup directory does not exceed the maximum permited size", OPerations.LoggerLevel.DEBUG)
         return curr_max_num_backups
