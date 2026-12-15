@@ -67,22 +67,26 @@ class BackupManager():
 
         self.__max_num_backups_adjustment_for_safety_failure_made = False
 
-        # Make sure the logger (whether given or created here) has the expected logger types
-        self.__required_logger_types = ["info", "warning", "error", "debug", "timer", "operation", "operation_debug", "interaction", "backup", "MESSAGE"]
-        self.__logger = logger
-        if self.__logger is None:
-            self.__logger = lg.Logger(
-                types=None,
-                printer=lg.Logger.default_print,
-                do_timestamp=True,
-                do_type=True,
-                do_location=True,
-                do_short_location=False,
-                do_thread_name=True,
-                do_type_missing_indicator=True,
-                do_strict_types=False
-            )
-        self.__logger.add_all_types(self.__required_logger_types)
+        try:
+            # Make sure the logger (whether given or created here) has the expected logger types
+            self.__required_logger_types = ["info", "warning", "error", "debug", "timer", "operation", "operation_debug", "interaction", "backup", "MESSAGE"]
+            self.__logger = logger
+            if self.__logger is None:
+                self.__logger = lg.Logger(
+                    types=None,
+                    printer=lg.Logger.default_print,
+                    do_timestamp=True,
+                    do_type=True,
+                    do_location=True,
+                    do_short_location=False,
+                    do_thread_name=True,
+                    do_type_missing_indicator=True,
+                    do_strict_types=False
+                )
+            self.__logger.add_all_types(self.__required_logger_types)
+        except Exception as e:
+            self.__exit_code = ec.LOGGER_SETUP_FAILURE
+            return
 
         try:
             spec = importlib.util.spec_from_file_location(operations_module_name, operations_module_filename)
