@@ -164,7 +164,7 @@ class Operations(AbstractOperations):
         # The current backup directory does not exceed the max size
         Operations._log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size", Operations.LoggerLevel.DEBUG)
         Operations._log(
-            f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_names): {len(backup_names)}",
+            f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_names): {len(backup_filenames)}",
             Operations.LoggerLevel.DEBUG
         )
         return curr_max_num_backups
