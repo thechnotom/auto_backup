@@ -76,39 +76,39 @@ class Operations(AbstractOperations):
 
 
     @staticmethod
-    def src_exists(filename):
-        return fut.target_exists(filename)
+    def src_exists(path):
+        return fut.target_exists(path)
 
 
     @staticmethod
-    def dest_exists(filename):
-        return Operations.__remote_manager.exists(filename)
+    def dest_exists(path):
+        return Operations.__remote_manager.exists(path)
 
 
     @staticmethod
-    def delete_dest(filename):
-        return Operations.__remote_manager.delete(filename)
+    def delete_dest(path):
+        return Operations.__remote_manager.delete(path)
 
 
     @staticmethod
-    def get_src_mod_time(filename, exclusions=None, log_timestamps_after=None):
-        return fut.last_modified(filename, exclusions, log_timestamps_after=None)
+    def get_src_mod_time(path, exclusions=None, log_timestamps_after=None):
+        return fut.last_modified(path, exclusions, log_timestamps_after=None)
 
 
     @staticmethod
-    def get_last_backup_mod_time(filename, exclusions=None, log_timestamps_after=None):
+    def get_last_backup_mod_time(path, exclusions=None, log_timestamps_after=None):
         # TODO: implement this properly
         return float("-inf")
 
 
     @staticmethod
-    def get_backup_names(source, dest_dir):
+    def get_backup_paths(source, dest_dir):
         items = Operations.__remote_manager.ls(dest_dir)
         return fc.get_backup_names(source, items)
 
 
     @staticmethod
-    def get_relevant_backup_names(source, backup_names, dest_dir):
+    def get_relevant_backup_paths(source, backup_names, dest_dir):
         return fc.get_relevant_backup_names(source, backup_names, dest_dir)
 
 

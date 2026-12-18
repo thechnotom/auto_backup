@@ -10,6 +10,7 @@ import sys
 import threading
 import time
 import importlib.util
+import pathlib
 
 
 class BackupManager():
@@ -41,8 +42,8 @@ class BackupManager():
         logger=None
     ):
         self.__name = name
-        self.__src = src
-        self.__dest_dir = dest_dir
+        self.__src = pathlib.Path(src) if src is not None else None
+        self.__dest_dir = pathlib.Path(dest_dir) if dest_dir is not None else None
         self.__immediately_backup = immediately_backup
         self.__immediately_check = immediately_check
         self.__backup_time = backup_time
@@ -221,10 +222,10 @@ class BackupManager():
         num_deletions = 0
         while True:
             self.__status = sc.DELETING_OLD_BACKUPS
-            backup_names = self.__operations.get_backup_names(self.__src, self.__dest_dir)
-            if len(backup_names) <= self.__max_num_backups:
+            backup_paths = self.__operations.get_backup_paths(self.__src, self.__dest_dir)
+            if len(backup_paths) <= self.__max_num_backups:
                 return DeletionResult(num_deletions, True)  # No deletions were needed this iteration, so the job is done
-            earliest_backup = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir).first
+            earliest_backup = self.__operations.get_relevant_backup_paths(self.__src, backup_paths, self.__dest_dir).first
             self.__logger.info(f"Deleting \"{earliest_backup}\" as it is the oldest backup")
             if not self.__operations.delete_dest(earliest_backup):
                 self.__logger.error(f"Could not delete \"{earliest_backup}\"")
@@ -232,7 +233,7 @@ class BackupManager():
             else:
                 num_deletions += 1
                 self.__logger.info(f"Deleted \"{earliest_backup}\" successfully")
-                self.add_message(f"Deleted \"{sut.shorten_string(earliest_backup, 15, False, True)}\" successfully")
+                self.add_message(f"Deleted \"{sut.shorten_string(str(earliest_backup), 15, False, True)}\" successfully")
 
 
     def start_timer(self, seconds, callback, args=None, kargs=None):
@@ -289,18 +290,18 @@ class BackupManager():
             self.__start_consistency_failure_retry_timer()
             self.__exit_code =  ec.CONTROLLED
             return
-        backup_names = self.__operations.get_backup_names(self.__src, self.__dest_dir)
-        relevant_backup_names = self.__operations.get_relevant_backup_names(self.__src, backup_names, self.__dest_dir)
-        destination = relevant_backup_names.next
-        dest = sut.shorten_string(destination, 15, False, True)
+        backup_paths = self.__operations.get_backup_paths(self.__src, self.__dest_dir)
+        relevant_backup_paths = self.__operations.get_relevant_backup_paths(self.__src, backup_paths, self.__dest_dir)
+        destination = relevant_backup_paths.next
+        dest = sut.shorten_string(str(destination), 15, False, True)
 
         # Log potentially important details
         if self.__max_num_backups_adjustment_for_safety_failure_made:
             self.__logger.warning(f"A failed safety check has changed the maximum number of backups to {self.__max_num_backups}")
 
         # Check if the timestamp should be changed on first run
-        if self.__last_timestamp == float("-inf") and not self.__immediately_backup and relevant_backup_names.last is not None:
-            self.__last_timestamp = self.__operations.get_last_backup_mod_time(relevant_backup_names.last, self.__skip_check_exclusions)
+        if self.__last_timestamp == float("-inf") and not self.__immediately_backup and relevant_backup_paths.last is not None:
+            self.__last_timestamp = self.__operations.get_last_backup_mod_time(relevant_backup_paths.last, self.__skip_check_exclusions)
 
         copy_details = CopyDetails()
         copy_details.src = self.__src
@@ -398,7 +399,7 @@ class BackupManager():
                     # Determine how much to reduce the max number of backups by
                     new_max_num_backups = self.__operations.calculate_num_backups_possible(
                         self.__src,
-                        backup_names,
+                        backup_paths,
                         self.__max_num_backups,
                         self.__max_backup_directory_size
                     )

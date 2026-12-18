@@ -91,43 +91,43 @@ class AbstractOperations(ABC):
 
     @staticmethod
     @abstractmethod
-    def src_exists(filename):
+    def src_exists(path):
         pass
 
 
     @staticmethod
     @abstractmethod
-    def dest_exists(filename):
+    def dest_exists(path):
         pass
 
 
     @staticmethod
     @abstractmethod
-    def delete_dest(filename):
+    def delete_dest(path):
         pass
 
 
     @staticmethod
     @abstractmethod
-    def get_src_mod_time(filename, exclusions=None, log_timestamps_after=None):
+    def get_src_mod_time(path, exclusions=None, log_timestamps_after=None):
         pass
 
 
     @staticmethod
     @abstractmethod
-    def get_last_backup_mod_time(filename, exclusions, log_timestamps_after=None):
+    def get_last_backup_mod_time(path, exclusions, log_timestamps_after=None):
         pass
 
 
     @staticmethod
     @abstractmethod
-    def get_backup_names(source, dest_dir):
+    def get_backup_paths(source, dest_dir):
         pass
 
 
     @staticmethod
     @abstractmethod
-    def get_relevant_backup_names(source, backup_names, dest_dir):
+    def get_relevant_backup_paths(source, backup_names, dest_dir):
         pass
 
 

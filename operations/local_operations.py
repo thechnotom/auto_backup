@@ -108,34 +108,34 @@ class Operations(AbstractOperations):
 
 
     @staticmethod
-    def src_exists(filename):
-        return fut.target_exists(filename)
+    def src_exists(path):
+        return fut.target_exists(path)
 
 
     @staticmethod
-    def dest_exists(filename):
-        return fut.target_exists(filename)
+    def dest_exists(path):
+        return fut.target_exists(path)
 
 
     @staticmethod
-    def delete_dest(filename):
-        return fut.delete(filename, Operations._get_logger(Operations.LoggerLevel.INFO))
+    def delete_dest(path):
+        return fut.delete(path, Operations._get_logger(Operations.LoggerLevel.INFO))
 
 
     @staticmethod
-    def get_src_mod_time(filename, exclusions=None, log_timestamps_after=None):
-        return fut.last_modified(filename, exclusions, log_timestamps_after, Operations._get_logger(Operations.LoggerLevel.DEBUG))
+    def get_src_mod_time(path, exclusions=None, log_timestamps_after=None):
+        return fut.last_modified(str(path), exclusions, log_timestamps_after, Operations._get_logger(Operations.LoggerLevel.DEBUG))
 
 
     @staticmethod
-    def get_last_backup_mod_time(filename, exclusions, log_timestamps_after=None):
-        return fut.last_modified(filename, exclusions, log_timestamps_after, Operations._get_logger(Operations.LoggerLevel.DEBUG))
+    def get_last_backup_mod_time(path, exclusions, log_timestamps_after=None):
+        return fut.last_modified(str(path), exclusions, log_timestamps_after, Operations._get_logger(Operations.LoggerLevel.DEBUG))
 
 
     @staticmethod
-    def get_backup_names(source, dest_dir):
-        items = fut.get_all_items(dest_dir)
-        return fc.get_backup_names(source, items, do_sorting=True)
+    def get_backup_paths(source, dest_dir):
+        items = fut.get_all_paths(dest_dir)
+        return fc.get_backup_paths(source, items, do_sorting=True)
 
 
     @staticmethod
@@ -144,11 +144,11 @@ class Operations(AbstractOperations):
 
 
     @staticmethod
-    def calculate_num_backups_possible(source, backup_filenames, curr_max_num_backups, max_backup_directory_size):
+    def calculate_num_backups_possible(source, backup_paths, curr_max_num_backups, max_backup_directory_size):
         source_size = fut.get_target_size(source)
-        sizes = fut.get_sizes_of_targets_as_list(backup_filenames, Operations._get_logger(Operations.LoggerLevel.DEBUG))
+        sizes = fut.get_sizes_of_targets_as_list(backup_paths, Operations._get_logger(Operations.LoggerLevel.DEBUG))
         current_size = source_size  # Include source size to account for the need to have it copied before deleting older backups
-        for i in range(0, len(backup_filenames)):
+        for i in range(0, len(backup_paths)):
             if sizes[i] >= 0:
                 current_size += sizes[i]
                 if current_size > max_backup_directory_size:
@@ -159,12 +159,12 @@ class Operations(AbstractOperations):
                     )
                     return min(i - 1, curr_max_num_backups)
             else:
-                Operations._log(f"Could not check file size while calculating the number of backups possible: {backup_filenames[i]}")
+                Operations._log(f"Could not check file size while calculating the number of backups possible: {backup_paths[i]}")
         
         # The current backup directory does not exceed the max size
         Operations._log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size", Operations.LoggerLevel.DEBUG)
         Operations._log(
-            f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_names): {len(backup_filenames)}",
+            f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_names): {len(backup_paths)}",
             Operations.LoggerLevel.DEBUG
         )
         return curr_max_num_backups
