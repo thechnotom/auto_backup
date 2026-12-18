@@ -134,7 +134,7 @@ class Operations(AbstractOperations):
 
     @staticmethod
     def get_backup_paths(source, dest_dir):
-        items = fut.get_all_paths(dest_dir)
+        items = fut.get_all_item_paths(dest_dir)
         return fc.get_backup_paths(source, items, do_sorting=True)
 
 
