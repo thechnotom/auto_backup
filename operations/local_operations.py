@@ -157,7 +157,7 @@ class Operations(AbstractOperations):
                         f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i - 1: {i - 1}",
                         Operations.LoggerLevel.DEBUG
                     )
-                    return min(i - 1, curr_max_num_backups)
+                    return min(i, curr_max_num_backups)  # i - 1 + 1 since we just went over the limit but we started at 0
             else:
                 Operations._log(f"Could not check file size while calculating the number of backups possible: {backup_paths[i]}")
         
