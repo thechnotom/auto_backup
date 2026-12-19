@@ -470,7 +470,7 @@ class BackupManager():
             self.add_message(f"Copy to \"{dest}\" successful ({copy_duration} seconds)")
 
             # Check if an older backup needs to be deleted
-            if num_deletions := self.delete_old_backups() < 0:
+            if num_deletions := self.delete_old_backups().get_num() < 0:
                 copy_details.result = False
                 copy_details.code = rc.CANNOT_DELETE_OLD_BACKUP
                 self.__logger.warning(f"Deleted {(-1) * num_deletions} before failure")
