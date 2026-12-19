@@ -139,8 +139,8 @@ class Operations(AbstractOperations):
 
 
     @staticmethod
-    def get_relevant_backup_names(source, backup_names, dest_dir):
-        return fc.get_relevant_backup_names(source, backup_names, dest_dir)
+    def get_relevant_backup_paths(source, backup_names, dest_dir):
+        return fc.get_relevant_backup_paths(source, backup_names, dest_dir)
 
 
     @staticmethod
