@@ -149,8 +149,13 @@ class Operations(AbstractOperations):
         sizes = fut.get_sizes_of_targets_as_list(backup_paths, Operations._get_logger(Operations.LoggerLevel.DEBUG))
         current_size = source_size  # Include source size to account for the need to have it copied before deleting older backups
         for i in range(0, len(backup_paths)):
-            if sizes[i] >= 0:
-                current_size += sizes[i]
+            index = len(backup_paths) - 1 - i  # Start at the end of the list (the newest backups)
+            if sizes[index] >= 0:
+                current_size += sizes[index]
+                Operations._log(
+                    f"After adding \"{backup_paths[index].name}\", current_size: {current_size}",
+                    Operations.LoggerLevel.DEBUG
+                )
                 if current_size > max_backup_directory_size:
                     # We found the point which puts the backup directory over the max size
                     Operations._log(
