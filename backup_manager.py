@@ -254,7 +254,7 @@ class BackupManager():
         self.__logger.timer(f"Trying again in {self.__backup_safety_failure_retry_time} seconds")
         self.add_message(f"Trying again in {self.__backup_safety_failure_retry_time} seconds")
         self.__status = sc.WAITING_FOR_RETRY
-        self.__timer = self.start_timer(self.__backup_consistency_failure_retry_time, self.__timer_callback)
+        self.__timer = self.start_timer(self.__backup_safety_failure_retry_time, self.__timer_callback)
 
 
     def toggle_state(self, is_user_interaction=True):
