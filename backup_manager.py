@@ -112,6 +112,13 @@ class BackupManager():
             else:
                 self.__exit_code = ec.OPERATION_LOADING_FAILURE
                 return
+        
+        # Check that all methods are concretely defined
+        if len(self.__operations.__abstractmethods__) > 0:
+            missing_functions = ", ".join(sorted(self.__operations.__abstractmethods__))
+            self.__logger.error(f"Loaded operations class is still abstract (missing implementations: {missing_functions})")
+            self.__exit_code = ec.OPERATION_LOADING_FAILURE
+            return
 
         self.__operations.add_logger_func(self.__logger.operation)
         self.__operations.add_logger_func(self.__logger.operation_debug)
