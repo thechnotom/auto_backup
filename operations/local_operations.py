@@ -124,12 +124,12 @@ class Operations(AbstractOperations):
 
     @staticmethod
     def get_src_mod_time(path, exclusions=None, log_timestamps_after=None):
-        return fut.last_modified(str(path), exclusions, log_timestamps_after, Operations._get_logger(Operations.LoggerLevel.DEBUG))
+        return fut.last_modified(str(path), exclusions, True, log_timestamps_after, Operations._get_logger(Operations.LoggerLevel.DEBUG))
 
 
     @staticmethod
     def get_last_backup_mod_time(path, exclusions, log_timestamps_after=None):
-        return fut.last_modified(str(path), exclusions, log_timestamps_after, Operations._get_logger(Operations.LoggerLevel.DEBUG))
+        return fut.last_modified(str(path), exclusions, True, log_timestamps_after, Operations._get_logger(Operations.LoggerLevel.DEBUG))
 
 
     @staticmethod

@@ -92,7 +92,7 @@ class Operations(AbstractOperations):
 
     @staticmethod
     def get_src_mod_time(path, exclusions=None, log_timestamps_after=None):
-        return fut.last_modified(path, exclusions, log_timestamps_after=None)
+        return fut.last_modified(path, exclusions, True, log_timestamps_after=None)
 
 
     @staticmethod
