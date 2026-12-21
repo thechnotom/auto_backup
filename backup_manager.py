@@ -245,25 +245,29 @@ class BackupManager():
                 self.add_message(f"Deleted \"{sut.shorten_string(str(earliest_backup), 15, False, True)}\" successfully")
 
 
-    def start_timer(self, seconds, callback, args=None, kargs=None):
+    def __set_timer(self, seconds, callback, args=None, kargs=None):
         timer = threading.Timer(seconds, callback, args, kargs)
         timer.name = f"{self.get_name() if self.get_name() is not None else 'manager'}-timer"
-        timer.start()
+        self.__timer = timer
         return timer
 
 
-    def __start_consistency_failure_retry_timer(self):
+    def __set_consistency_failure_retry_timer(self):
         self.__logger.timer(f"Trying again in {self.__backup_consistency_failure_retry_time} seconds")
         self.add_message(f"Trying again in {self.__backup_consistency_failure_retry_time} seconds")
         self.__status = sc.WAITING_FOR_RETRY
-        self.__timer = self.start_timer(self.__backup_consistency_failure_retry_time, self.__timer_callback)
+        self.__set_timer(self.__backup_consistency_failure_retry_time, self.__timer_callback)
 
 
-    def __start_safety_failure_retry_timer(self):
+    def __set_safety_failure_retry_timer(self):
         self.__logger.timer(f"Trying again in {self.__backup_safety_failure_retry_time} seconds")
         self.add_message(f"Trying again in {self.__backup_safety_failure_retry_time} seconds")
         self.__status = sc.WAITING_FOR_RETRY
-        self.__timer = self.start_timer(self.__backup_safety_failure_retry_time, self.__timer_callback)
+        self.__set_timer(self.__backup_safety_failure_retry_time, self.__timer_callback)
+
+
+    def __start_timer():
+        self.__timer.start()
 
 
     def toggle_state(self, is_user_interaction=True, set_success_exit_code=True):
@@ -281,7 +285,8 @@ class BackupManager():
                 return
             self.__status = sc.WAITING_FOR_TIMER
             immediate_call = self.__immediately_backup or self.__immediately_check
-            self.__timer = self.start_timer(0 if immediate_call else self.__backup_time, self.__timer_callback)
+            self.__set_timer(0 if immediate_call else self.__backup_time, self.__timer_callback)
+            self.__start_timer()
         else:
             # Asking to stop a timer
             if is_user_interaction:
@@ -297,6 +302,7 @@ class BackupManager():
         try:
             self.__timer_callback_work()
             self.__operations.final(self.__copy_details)
+            self.__start_timer()  # Start next timer (which should have been set in __timer_callback_work)
         except Exception as e:
             # Exceptions should be caught so that clean up can happen (and then re-raised)
             self.__operations.shutdown(self.__copy_details, self.__exit_code)
@@ -318,7 +324,7 @@ class BackupManager():
         if not self.source_and_dest_exist():
             self.__logger.error(f"Source \"{self.__src}\" and/or destination \"{self.__dest_dir}\" does not exist")
             self.add_message("Missing source and/or destination")
-            self.__start_consistency_failure_retry_timer()
+            self.__set_consistency_failure_retry_timer()
             self.__exit_code =  ec.CONTROLLED
             return
         backup_paths = self.__operations.get_backup_paths(self.__src, self.__dest_dir)
@@ -410,7 +416,7 @@ class BackupManager():
                     return
                 self.__logger.timer(f"Restarting timer after copy operation failed")
                 self.add_message(f"Retrying in {self.__backup_consistency_failure_retry_time}s")
-                self.__start_consistency_failure_retry_timer()
+                self.__set_consistency_failure_retry_timer()
                 return
 
             # The copy operation was aborted before commencing (the safety check failed)
@@ -463,7 +469,7 @@ class BackupManager():
 
                 self.__logger.timer(f"Restarting timer after copy operation safety check failed")
                 self.add_message(f"Retrying in {self.__backup_safety_failure_retry_time}s")
-                self.__start_safety_failure_retry_timer()
+                self.__set_safety_failure_retry_timer()
 
             return
 
@@ -487,7 +493,7 @@ class BackupManager():
             self.__copy_details.result = False
             self.__copy_details.code = rc.SOURCE_CHANGE
             self.__logger.timer(f"Restarting timer after failed copy ({copy_duration} seconds)")
-            self.__start_consistency_failure_retry_timer()
+            self.__set_consistency_failure_retry_timer()
             return
 
         # If the file was successfully copied or skipped, restart the timer
@@ -512,7 +518,7 @@ class BackupManager():
         self.__copy_details.code = rc.SUCCESS
         self.__logger.timer(f"Restarting timer after copy ({self.__backup_time} seconds)")
         self.__status = sc.WAITING_FOR_TIMER
-        self.__timer = self.start_timer(self.__backup_time, self.__timer_callback)
+        self.__set_timer(self.__backup_time, self.__timer_callback)
 
 
     def start_backup(self):
