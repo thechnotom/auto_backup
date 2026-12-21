@@ -38,9 +38,9 @@ class Operations(DefaultOps):
         Operations.__run_screen_command("save-off")
         Operations._log("setup: completed save-off")
         time.sleep(cls.__save_off_delay)
-        Operations._log("setup: running save-all")
-        Operations.__run_screen_command("save-all")
-        Operations._log("setup: completed save-all")
+        Operations._log("setup: running save-all flush")
+        Operations.__run_screen_command("save-all flush")
+        Operations._log("setup: completed save-all flush")
         time.sleep(cls.__save_all_delay)
         Operations._log("Completed setup")
 
