@@ -466,7 +466,7 @@ class BackupManager():
 
         # If the file was successfully copied or skipped, restart the timer
         if not copy_skipped:
-            self.__logger.backup(f"The file \"{self.__src}\" has been copied to \"{destination}\" ({copy_duration} seconds)")
+            self.__logger.backup(f"The target \"{self.__src}\" has been copied to \"{destination}\" ({copy_duration} seconds)")
             self.add_message(f"Copy to \"{dest}\" successful ({copy_duration} seconds)")
 
             # Check if an older backup needs to be deleted
