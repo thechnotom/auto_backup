@@ -164,7 +164,7 @@ class Operations(AbstractOperations):
                 if current_size > max_backup_directory_size:
                     # We found the point which puts the backup directory over the max size
                     Operations._log(
-                        f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i - 1: {i - 1}",
+                        f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i: {i}",
                         Operations.LoggerLevel.DEBUG
                     )
                     return min(i, curr_max_num_backups)  # i - 1 + 1 since we just went over the limit but we started at 0

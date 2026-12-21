@@ -303,6 +303,8 @@ class BackupManager():
             raise e
         else:
             if self.__exit_code not in [ec.NOT_SET]:
+                self.__logger.error("Timer finished with an irrecoverable exit code")
+
                 # If we exit, always run this
                 self.__operations.shutdown(self.__copy_details, self.__exit_code)
 
@@ -413,7 +415,7 @@ class BackupManager():
 
             # The copy operation was aborted before commencing (the safety check failed)
             else:
-                self.__logger.backup(f"The copy operation for \"{self.__src}\" to \"{self.__dest_dir}\" not safe (reason: {safety_result.get_note()})")
+                self.__logger.backup(f"The copy operation for \"{self.__src}\" to \"{self.__dest_dir}\" is not safe (reason: {safety_result.get_note()})")
                 self.add_message(f"Copy to \"{dest}\" failed (copy safety failure)")
                 self.__copy_details.code = rc.COPY_SAFETY_FAILURE
                 if not self.__permit_copy_safety_failure:
@@ -463,7 +465,6 @@ class BackupManager():
                 self.add_message(f"Retrying in {self.__backup_safety_failure_retry_time}s")
                 self.__start_safety_failure_retry_timer()
 
-            self.__exit_code = ec.CONTROLLED
             return
 
         # Check if the source file has changed between the start and end of the copy
@@ -487,7 +488,6 @@ class BackupManager():
             self.__copy_details.code = rc.SOURCE_CHANGE
             self.__logger.timer(f"Restarting timer after failed copy ({copy_duration} seconds)")
             self.__start_consistency_failure_retry_timer()
-            self.__exit_code = ec.CONTROLLED
             return
 
         # If the file was successfully copied or skipped, restart the timer
