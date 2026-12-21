@@ -108,6 +108,11 @@ class Operations(AbstractOperations):
 
 
     @staticmethod
+    def shutdown(details, exit_code):
+        Operations._log("Default local on_shutdown")
+
+
+    @staticmethod
     def src_exists(path):
         return fut.target_exists(path)
 

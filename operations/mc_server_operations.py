@@ -75,13 +75,13 @@ class Operations(DefaultOps):
                 Operations.__run_screen_command("say Backup successful")
 
         elif details.code == rc.COPY_ERROR:
-            Operations.__run_screen_command("say There was an error copying the backup (backups have halted)")
+            Operations.__run_screen_command("say There was an error copying the backup")
 
         elif details.code == rc.SOURCE_CHANGE:
-            Operations.__run_screen_command("say The source changed while being backed up (retrying)")
+            Operations.__run_screen_command("say The source changed while being backed up")
 
         elif details.code == rc.CANNOT_DELETE_BAD_BACKUP or details.code == rc.CANNOT_DELETE_OLD_BACKUP:
-            Operations.__run_screen_command("say Old/bad backup deletion failed (backups have halted)")
+            Operations.__run_screen_command("say Old/bad backup deletion failed")
 
         else:
             Operations.__run_screen_command("say Unknown result")
@@ -89,3 +89,13 @@ class Operations(DefaultOps):
         if details.code != rc.SUCCESS:
             Operations._log(f"Unsuccessful return code: {str(details.code)}", Operations.LoggerLevel.INFO)
         Operations._log("Completed final")
+
+
+    @staticmethod
+    def shutdown(details, exit_code):
+        Operations._log("Starting showndown")
+        Operations.__run_screen_command(f"say Backups are shutting down (exit code: {exit_code.name})")
+        Operations.__run_screen_command("save-on")
+        Operations.__run_screen_command("say Backups have shut down")
+        Operations._log(f"Shutting down with exit code {exit_code.name}")
+        Operations._log(f"Completed shutdown")
