@@ -267,6 +267,7 @@ class BackupManager():
 
 
     def __start_timer(self):
+        self.__logger.timer(f"Starting timer")
         self.__timer.start()
 
 
