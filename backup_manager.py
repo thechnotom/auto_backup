@@ -266,7 +266,7 @@ class BackupManager():
         self.__set_timer(self.__backup_safety_failure_retry_time, self.__timer_callback)
 
 
-    def __start_timer():
+    def __start_timer(self):
         self.__timer.start()
 
 
