@@ -303,7 +303,10 @@ class BackupManager():
         try:
             self.__timer_callback_work()
             self.__operations.final(self.__copy_details)
-            self.__start_timer()  # Start next timer (which should have been set in __timer_callback_work)
+            if self.__exit_code in [ec.NOT_SET]:
+                self.__start_timer()  # Start next timer (which should have been set in __timer_callback_work)
+            else:
+                self.__logger.warning(f"Not starting timer (exit code: {self.__exit_code.name})")
         except Exception as e:
             # Exceptions should be caught so that clean up can happen (and then re-raised)
             self.__operations.shutdown(self.__copy_details, self.__exit_code)
