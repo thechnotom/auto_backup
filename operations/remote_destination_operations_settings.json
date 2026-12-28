@@ -3,5 +3,6 @@
     "host": "raspberrypi",
     "default_timeout": 10,
     "copy_timeout": 120,
-    "get_modification_timestamp_timeout": 60
+    "get_modification_timestamp_timeout": 60,
+    "proportion_limit": 0.9
 }
