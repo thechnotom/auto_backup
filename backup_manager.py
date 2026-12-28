@@ -278,11 +278,17 @@ class BackupManager():
         if not self.is_active():
             # Asking to start a timer
             self.__logger.interaction("Starting timer")
-            if not self.source_and_dest_exist():
-                self.__logger.error(f"Source \"{self.__src}\" and/or destination \"{self.__dest_dir}\" does not exist")
-                self.add_message("Missing source and/or destination")
+            if not self.source_exists():
+                self.__logger.error(f"Source \"{self.__src}\" does not exist")
+                self.add_message("Missing source")
                 self.__status = sc.ERROR
-                self.__exit_code =  ec.MISSING_SOURCE_OR_DESTINATION
+                self.__exit_code =  ec.MISSING_SOURCE
+                return
+            if not self.dest_exists():
+                self.__logger.error(f"Destination \"{self.__dest_dir}\" does not exist")
+                self.add_message("Missing destination")
+                self.__status = sc.ERROR
+                self.__exit_code =  ec.MISSING_DEST
                 return
             self.__status = sc.WAITING_FOR_TIMER
             immediate_call = self.__immediately_backup or self.__immediately_check
@@ -325,11 +331,15 @@ class BackupManager():
 
     def __timer_callback_work(self):
         self.__logger.timer("Timer complete")
-        if not self.source_and_dest_exist():
-            self.__logger.error(f"Source \"{self.__src}\" and/or destination \"{self.__dest_dir}\" does not exist")
-            self.add_message("Missing source and/or destination")
-            self.__set_consistency_failure_retry_timer()
-            self.__exit_code =  ec.CONTROLLED
+        if not self.source_exists():
+            self.__logger.error(f"Source \"{self.__src}\" does not exist")
+            self.add_message("Missing source")
+            self.__exit_code = ec.MISSING_SOURCE
+            return
+        if not self.dest_exists():
+            self.__logger.error(f"Destination \"{self.__dest_dir}\" does not exist")
+            self.add_message("Missing destination")
+            self.__exit_code = ec.MISSING_DEST
             return
         backup_paths = self.__operations.get_backup_paths(self.__src, self.__dest_dir)
         relevant_backup_paths = self.__operations.get_relevant_backup_paths(self.__src, backup_paths, self.__dest_dir)
