@@ -8,6 +8,8 @@ from ..SafetyResult import SafetyResult
 
 class Operations(AbstractOperations):
 
+    __logger_set = False
+
     @classmethod
     def set_settings_default(cls):
         cls._settings = import_json(fut.remove_path_leaf(__file__) + "/remote_destination_operations_settings.json")
@@ -15,14 +17,13 @@ class Operations(AbstractOperations):
 
     @classmethod
     def add_logger_func(cls, logger_func):
-        if not cls.__logger_set:
+        if not Operations.__logger_set:
             cls.__log = logger_func
-            cls.__logger_set = True
+            Operations.__logger_set = True
 
 
     @classmethod
     def do_operations_setup(cls):
-        cls.__logger_set = False
         cls.__log = Logger.make_generic_logger()
         cls.__proportion_limit = cls._get_setting("proportion_limit")
         cls.__copy_timeout = cls._get_setting("copy_timeout")
