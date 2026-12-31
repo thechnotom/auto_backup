@@ -58,7 +58,7 @@ class Operations(AbstractOperations):
         # Check that the backup directory won't exceed the given number of bytes
         if max_backup_directory_size == -1:
             return SafetyResult(True)
-        final_backup_dir_size = Operations.__remote_manager.target_size(backup_directory) + source_size
+        final_backup_dir_size = Operations.__remote_manager.target_sizes(backup_directory) + source_size
         is_safe = final_backup_dir_size < max_backup_directory_size
         reason = None
         if not is_safe:
