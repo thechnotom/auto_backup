@@ -51,9 +51,9 @@ class Operations(AbstractOperations):
         source_size = fut.get_target_size(details.src)
 
         # Check that the source isn't a given proportion of the remaining space
-        space_allowance = Operations.__remote_manager.free_space(backup_directory) * cls._proportion_limit
+        space_allowance = Operations.__remote_manager.free_space(backup_directory) * cls.__proportion_limit
         if source_size > space_allowance:
-            return SafetyResult(False, f"Source size exceeds the proportion of free space permitted ({cls._proportion_limit}, {space_allowance} bytes)")
+            return SafetyResult(False, f"Source size exceeds the proportion of free space permitted ({cls.__proportion_limit}, {space_allowance} bytes)")
 
         # Check that the backup directory won't exceed the given number of bytes
         if max_backup_directory_size == -1:
