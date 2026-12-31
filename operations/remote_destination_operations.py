@@ -124,12 +124,12 @@ class Operations(AbstractOperations):
     @classmethod
     def get_backup_paths(cls, source, dest_dir):
         items = cls.__remote_manager.ls(dest_dir)
-        return fc.get_backup_names(source, items)
+        return fc.get_backup_paths(source, items)
 
 
     @staticmethod
-    def get_relevant_backup_paths(source, backup_names, dest_dir):
-        return fc.get_relevant_backup_names(source, backup_names, dest_dir)
+    def get_relevant_backup_paths(source, backup_paths, dest_dir):
+        return fc.get_relevant_backup_paths(source, backup_paths, dest_dir)
 
 
     @staticmethod
@@ -158,7 +158,7 @@ class Operations(AbstractOperations):
         # The current backup directory does not exceed the max size
         Operations._log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size", Operations.LoggerLevel.DEBUG)
         Operations._log(
-            f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_names): {len(backup_paths)}",
+            f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_paths): {len(backup_paths)}",
             Operations.LoggerLevel.DEBUG
         )
         return curr_max_num_backups

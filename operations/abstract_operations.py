@@ -150,7 +150,7 @@ class AbstractOperations(ABC):
     # Get a namedtuple (first, last, next) of relevant backup paths
     @staticmethod
     @abstractmethod
-    def get_relevant_backup_paths(source, backup_names, dest_dir):
+    def get_relevant_backup_paths(source, backup_paths, dest_dir):
         pass
 
 
