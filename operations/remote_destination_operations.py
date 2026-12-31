@@ -131,33 +131,24 @@ class Operations(AbstractOperations):
         return fc.get_relevant_backup_paths(source, backup_paths, dest_dir)
 
 
-    @staticmethod
-    def calculate_num_backups_possible(source, backup_paths, curr_max_num_backups, max_backup_directory_size):
+    @classmethod
+    def calculate_num_backups_possible(cls, source, backup_paths, curr_max_num_backups, max_backup_directory_size):
         source_size = fut.get_target_size(source)
-        sizes = Operations.__remote_manager.target_sizes(backup_paths, Operations._get_logger(Operations.LoggerLevel.DEBUG))
+        sizes = cls.__remote_manager.target_sizes(backup_paths, Operations.__log)
         current_size = source_size  # Include source size to account for the need to have it copied before deleting older backups
         for i in range(0, len(backup_paths)):
             index = len(backup_paths) - 1 - i  # Start at the end of the list (the newest backups)
             if sizes[index] >= 0:
                 current_size += sizes[index]
-                Operations._log(
-                    f"After adding \"{backup_paths[index].name}\", current_size: {current_size}",
-                    Operations.LoggerLevel.DEBUG
-                )
+                cls.__log(f"After adding \"{backup_paths[index].name}\", current_size: {current_size}",)
                 if current_size > max_backup_directory_size:
                     # We found the point which puts the backup directory over the max size
-                    Operations._log(
-                        f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i: {i}",
-                        Operations.LoggerLevel.DEBUG
-                    )
+                    cls.__log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i: {i}")
                     return min(i, curr_max_num_backups)  # i - 1 + 1 since we just went over the limit but we started at 0
             else:
-                Operations._log(f"Could not check file size while calculating the number of backups possible: {backup_paths[i]}")
+                cls.__log(f"Could not check file size while calculating the number of backups possible: {backup_paths[i]}")
         
         # The current backup directory does not exceed the max size
-        Operations._log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size", Operations.LoggerLevel.DEBUG)
-        Operations._log(
-            f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_paths): {len(backup_paths)}",
-            Operations.LoggerLevel.DEBUG
-        )
+        cls.__log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size")
+        cls.__log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_paths): {len(backup_paths)}")
         return curr_max_num_backups
