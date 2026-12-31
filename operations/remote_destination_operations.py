@@ -134,7 +134,7 @@ class Operations(AbstractOperations):
     @classmethod
     def calculate_num_backups_possible(cls, source, backup_paths, curr_max_num_backups, max_backup_directory_size):
         source_size = fut.get_target_size(source)
-        sizes = cls.__remote_manager.target_sizes(backup_paths, logger=cls.__log)
+        sizes = cls.__remote_manager.target_sizes(backup_paths)
         current_size = source_size  # Include source size to account for the need to have it copied before deleting older backups
         for i in range(0, len(backup_paths)):
             index = len(backup_paths) - 1 - i  # Start at the end of the list (the newest backups)
