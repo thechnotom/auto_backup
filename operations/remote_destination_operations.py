@@ -24,7 +24,6 @@ class Operations(AbstractOperations):
 
     @classmethod
     def do_operations_setup(cls):
-        cls.__log = Logger.make_generic_logger()
         cls.__proportion_limit = cls._get_setting("proportion_limit")
         cls.__copy_timeout = cls._get_setting("copy_timeout")
         cls.__get_modification_timestamp_timeout = cls._get_setting("get_modification_timestamp_timeout")
