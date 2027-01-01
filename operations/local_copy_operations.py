@@ -7,7 +7,7 @@ from ..SafetyResult import SafetyResult
 import shutil
 from enum import Enum
 
-class Operations(AbstractOperations):
+class LocalCopyOperations(AbstractOperations):
 
     class LoggerLevel(Enum):
         INFO = 0
@@ -21,7 +21,7 @@ class Operations(AbstractOperations):
 
 
     def set_settings_default(self):
-        self._settings = import_json(fut.remove_path_leaf(__file__) + "/local_operations_settings.json")
+        self._settings = import_json(fut.remove_path_leaf(__file__) + "/local_copy_operations_settings.json")
 
 
     def add_logger_func(self, logger_func):

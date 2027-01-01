@@ -1,4 +1,4 @@
-from .local_operations import Operations as DefaultOps
+from .local_copy_operations import LocalCopyOperations
 from ..python_utilities.logger import Logger
 from ..python_utilities.files import import_json
 from ..constants import ResultCodes as rc
@@ -6,11 +6,11 @@ import subprocess
 import sys
 import time
 
-class Operations(DefaultOps):
+class MCServerLocalCopyOperations(LocalCopyOperations):
 
     @classmethod
     def set_settings_default(cls):
-        cls._settings = import_json(fut.remove_path_leaf(__file__) + "/mc_server_operations_settings.json")
+        cls._settings = import_json(fut.remove_path_leaf(__file__) + "/mc_server_local_copy_operations_settings.json")
 
 
     @classmethod

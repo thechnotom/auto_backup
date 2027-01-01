@@ -6,7 +6,7 @@ from ..python_utilities.files import import_json
 from .abstract_operations import AbstractOperations
 from ..SafetyResult import SafetyResult
 
-class Operations(AbstractOperations):
+class RemoteCopyDestinationOperations(AbstractOperations):
 
     def __init__(self):
         super().__init__()
@@ -14,7 +14,7 @@ class Operations(AbstractOperations):
 
 
     def set_settings_default(self):
-        self._settings = import_json(fut.remove_path_leaf(__file__) + "/remote_destination_operations_settings.json")
+        self._settings = import_json(fut.remove_path_leaf(__file__) + "/remote_copy_destination_operations_settings.json")
 
 
     def add_logger_func(self, logger_func):
