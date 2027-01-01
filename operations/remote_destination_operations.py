@@ -8,51 +8,48 @@ from ..SafetyResult import SafetyResult
 
 class Operations(AbstractOperations):
 
-    __logger_set = False
-
-    @classmethod
-    def set_settings_default(cls):
-        cls._settings = import_json(fut.remove_path_leaf(__file__) + "/remote_destination_operations_settings.json")
+    def __init__(self):
+        super().__init__()
+        self.__logger_set = False
 
 
-    @classmethod
-    def add_logger_func(cls, logger_func):
+    def set_settings_default(self):
+        self._settings = import_json(fut.remove_path_leaf(__file__) + "/remote_destination_operations_settings.json")
+
+
+    def add_logger_func(self, logger_func):
         if not Operations.__logger_set:
-            cls.__log = logger_func
-            Operations.__logger_set = True
+            self.__log = logger_func
+            self.__logger_set = True
 
 
-    @classmethod
-    def do_operations_setup(cls):
-        cls.__proportion_limit = cls._get_setting("proportion_limit")
-        cls.__copy_timeout = cls._get_setting("copy_timeout")
-        cls.__get_modification_timestamp_timeout = cls._get_setting("get_modification_timestamp_timeout")
-        cls.__remote_manager = rfut.ProcessSSH(
-            cls._get_setting("user"),
-            cls._get_setting("host"),
-            cls._get_setting("default_timeout"),
-            cls.__log
+    def do_operations_setup(self):
+        self.__proportion_limit = self._get_setting("proportion_limit")
+        self.__copy_timeout = self._get_setting("copy_timeout")
+        self.__get_modification_timestamp_timeout = self._get_setting("get_modification_timestamp_timeout")
+        self.__remote_manager = rfut.ProcessSSH(
+            self._get_setting("user"),
+            self._get_setting("host"),
+            self._get_setting("default_timeout"),
+            self.__log
         )
 
 
-    @staticmethod
-    def setup(details):
-        Operations.__log("Default remote setup")
+    def setup(self, details):
+        self.__log("Default remote setup")
 
 
-    @staticmethod
-    def check_need(details):
+    def check_need(self, details):
         return details.init_mod_timestamp > details.last_mod_timestamp
 
 
-    @classmethod
-    def check_safety(cls, details, backup_directory, max_backup_directory_size):
+    def check_safety(self, details, backup_directory, max_backup_directory_size):
         source_size = fut.get_target_size(details.src)
 
         # Check that the source isn't a given proportion of the remaining space
-        space_allowance = Operations.__remote_manager.free_space(backup_directory) * cls.__proportion_limit
+        space_allowance = Operations.__remote_manager.free_space(backup_directory) * self.__proportion_limit
         if source_size > space_allowance:
-            return SafetyResult(False, f"Source size exceeds the proportion of free space permitted ({cls.__proportion_limit}, {space_allowance} bytes)")
+            return SafetyResult(False, f"Source size exceeds the proportion of free space permitted ({self.__proportion_limit}, {space_allowance} bytes)")
 
         # Check that the backup directory won't exceed the given number of bytes
         if max_backup_directory_size == -1:
@@ -65,90 +62,76 @@ class Operations(AbstractOperations):
         return SafetyResult(is_safe, reason)
 
 
-    @staticmethod
-    def conditional_setup(details):
-        Operations.__log("Default remote conditional_setup")
+    def conditional_setup(self, details):
+        self.__log("Default remote conditional_setup")
 
 
-    @classmethod
-    def copy(cls, source, destination):
-        return cls.__remote_manager.copy_to_remote(source, destination, cls.__copy_timeout)
+    def copy(self, source, destination):
+        return self.__remote_manager.copy_to_remote(source, destination, self.__copy_timeout)
 
 
-    @staticmethod
-    def conditional_cleanup(details):
-        Operations.__log("Default remote conditional_cleanup")
+    def conditional_cleanup(self, details):
+        self.__log("Default remote conditional_cleanup")
 
 
-    @staticmethod
-    def cleanup(details):
-        Operations.__log("Default remote cleanup")
+    def cleanup(self, details):
+        self.__log("Default remote cleanup")
 
 
-    @staticmethod
-    def final(details):
-        Operations.__log("Default remote final")
+    def final(self, details):
+        self.__log("Default remote final")
 
 
-    @staticmethod
-    def shutdown(details, exit_code):
-        Operations.__log("Default remote shutdown")
+    def shutdown(self, details, exit_code):
+        self.__log("Default remote shutdown")
 
 
-    @staticmethod
-    def src_exists(path):
+    def src_exists(self, path):
         return fut.target_exists(path)
 
 
-    @classmethod
-    def dest_exists(cls, path):
-        return cls.__remote_manager.exists(path)
+    def dest_exists(self, path):
+        return self.__remote_manager.exists(path)
 
 
-    @classmethod
-    def delete_dest(cls, path):
-        return cls.__remote_manager.delete(path)
+    def delete_dest(self, path):
+        return self.__remote_manager.delete(path)
 
 
-    @staticmethod
-    def get_src_mod_time(path, exclusions=None, log_timestamps_after=None):
+    def get_src_mod_time(self, path, exclusions=None, log_timestamps_after=None):
         return fut.last_modified(path, exclusions, True, log_timestamps_after=None)
 
 
-    @classmethod
-    def get_last_backup_mod_time(cls, path, exclusions=None, log_timestamps_after=None):
-        return cls.__remote_manager.last_modified(path, exclusions)
+    def get_last_backup_mod_time(self, path, exclusions=None, log_timestamps_after=None):
+        return self.__remote_manager.last_modified(path, exclusions)
 
 
-    @classmethod
-    def get_backup_paths(cls, source, dest_dir):
-        items = cls.__remote_manager.ls(dest_dir)
+    def get_backup_paths(self, source, dest_dir):
+        items = self.__remote_manager.ls(dest_dir)
         return fc.get_backup_paths(source, items)
 
 
-    @staticmethod
-    def get_relevant_backup_paths(source, backup_paths, dest_dir):
+    def get_relevant_backup_paths(self, source, backup_paths, dest_dir):
         return fc.get_relevant_backup_paths(source, backup_paths, dest_dir)
 
 
-    @classmethod
-    def calculate_num_backups_possible(cls, source, backup_paths, curr_max_num_backups, max_backup_directory_size):
+    def calculate_num_backups_possible(self, source, backup_paths, curr_max_num_backups, max_backup_directory_size):
         source_size = fut.get_target_size(source)
-        sizes = cls.__remote_manager.target_sizes(backup_paths)
+        sizes = self.__remote_manager.target_sizes(backup_paths)
         current_size = source_size  # Include source size to account for the need to have it copied before deleting older backups
         for i in range(0, len(backup_paths)):
             index = len(backup_paths) - 1 - i  # Start at the end of the list (the newest backups)
             if sizes[index] >= 0:
                 current_size += sizes[index]
-                cls.__log(f"After adding \"{backup_paths[index].name}\", current_size: {current_size}")
+                self.__log(f"After adding \"{backup_paths[index].name}\", current_size: {current_size}")
                 if current_size > max_backup_directory_size:
                     # We found the point which puts the backup directory over the max size
-                    cls.__log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i: {i}")
+                    self.__log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i: {i}")
                     return min(i, curr_max_num_backups)  # i - 1 + 1 since we just went over the limit but we started at 0
             else:
-                cls.__log(f"Could not check file size while calculating the number of backups possible: {backup_paths[i]}")
+                self.__log(f"Could not check file size while calculating the number of backups possible: {backup_paths[i]}")
         
         # The current backup directory does not exceed the max size
-        cls.__log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size")
-        cls.__log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_paths): {len(backup_paths)}")
+        self.__log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size")
+        self.__log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_paths): {len(backup_paths)}")
         return curr_max_num_backups

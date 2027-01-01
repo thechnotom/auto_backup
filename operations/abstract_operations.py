@@ -3,159 +3,139 @@ from ..python_utilities import files as fut
 
 class AbstractOperations(ABC):
 
-    _settings = None
+    def __init__(self):
+        self._settings = None
 
-    @classmethod
+
     @abstractmethod
-    def set_settings_default(cls):
+    def set_settings_default(self):
         pass
 
 
-    @classmethod
-    def set_settings_filename(cls, filename):
+    def set_settings_filename(self, filename):
         if fut.target_exists(filename):
-            cls._settings = import_json(filename)
+            self._settings = import_json(filename)
 
 
-    @classmethod
-    def set_settings_dict(cls, settings_dict):
-        cls._settings = settings_dict
+    def set_settings_dict(self, settings_dict):
+        self._settings = settings_dict
 
 
-    @classmethod
-    def _get_setting(cls, name):
-        if cls._settings is not None and name in cls._settings:
-            return cls._settings[name]
+    def _get_setting(self, name):
+        if self._settings is not None and name in self._settings:
+            return self._settings[name]
         else:
             return None
 
 
-    @staticmethod
     @abstractmethod
-    def add_logger_func(logger_func):
+    def add_logger_func(self, logger_func):
         pass
 
 
     # Set up operations
-    @staticmethod
-    def do_operations_setup():
+    @abstractmethod
+    def do_operations_setup(self):
         pass
 
 
     # Steps before backup begins
-    @staticmethod
     @abstractmethod
-    def setup(details):
+    def setup(self, details):
         pass
 
 
     # Check if a backup is needed
-    @staticmethod
     @abstractmethod
-    def check_need(details):
+    def check_need(self, details):
         pass
 
 
     # Check if a backup is safe
-    @staticmethod
     @abstractmethod
-    def check_safety(details, backup_directory, max_backup_directory_size):
+    def check_safety(self, details, backup_directory, max_backup_directory_size):
         pass
 
 
     # Steps before backup begins if it is not skipped and it is safe
-    @staticmethod
     @abstractmethod
-    def conditional_setup(details):
+    def conditional_setup(self, details):
         pass
 
 
     # Copy the source to a backup
-    @staticmethod
     @abstractmethod
-    def copy(source, destination):
+    def copy(self, source, destination):
         pass
 
 
     # Steps after backup finishes only if copy is run and no exceptions are raised (regardless of success)
-    @staticmethod
     @abstractmethod
-    def conditional_cleanup(details):
+    def conditional_cleanup(self, details):
         pass
 
 
     # Steps after backup regardless of whether copy is run and no exceptions are raised
-    @staticmethod
     @abstractmethod
-    def cleanup(details):
+    def cleanup(self, details):
         pass
 
 
     # Steps after backup is done regardless of whether copy is run or success and no exceptions are raised
-    @staticmethod
     @abstractmethod
-    def final(details):
+    def final(self, details):
         pass
 
 
     # Steps after BackupManager shutdown is started (regardless of exception or graceful stop)
-    @staticmethod
     @abstractmethod
-    def shutdown(details, exit_code):
+    def shutdown(self, details, exit_code):
         pass
 
 
     # Check if the source exists
-    @staticmethod
     @abstractmethod
-    def src_exists(path):
+    def src_exists(self, path):
         pass
 
 
     # Check if the destination exists
-    @staticmethod
     @abstractmethod
-    def dest_exists(path):
+    def dest_exists(self, path):
         pass
 
 
     # Delete a target
-    @staticmethod
     @abstractmethod
-    def delete_dest(path):
+    def delete_dest(self, path):
         pass
 
 
     # Get the latest timestamp in source
-    @staticmethod
     @abstractmethod
-    def get_src_mod_time(path, exclusions=None, log_timestamps_after=None):
+    def get_src_mod_time(self, path, exclusions=None, log_timestamps_after=None):
         pass
 
 
     # Get the latest timestamp of the last backup
-    @staticmethod
     @abstractmethod
-    def get_last_backup_mod_time(path, exclusions, log_timestamps_after=None):
+    def get_last_backup_mod_time(self, path, exclusions, log_timestamps_after=None):
         pass
 
 
     # Get a list of backup paths
-    @staticmethod
     @abstractmethod
-    def get_backup_paths(source, dest_dir):
+    def get_backup_paths(self, source, dest_dir):
         pass
 
 
     # Get a namedtuple (first, last, next) of relevant backup paths
-    @staticmethod
     @abstractmethod
-    def get_relevant_backup_paths(source, backup_paths, dest_dir):
+    def get_relevant_backup_paths(self, source, backup_paths, dest_dir):
         pass
 
 
     # Calculate the number of backups possible when adjustments are needed
-    @staticmethod
     @abstractmethod
     def calculate_num_backups_possible(self, source, backup_filenames, curr_max_num_backups, max_size):
         pass

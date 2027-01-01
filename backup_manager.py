@@ -4,13 +4,14 @@ from .CopyDetails import CopyDetails
 from .constants import ResultCodes as rc
 from .constants import StatusCodes as sc
 from .constants import ExitCodes as ec
-from .operations.local_operations import Operations as default_operations
+from .operations.local_operations import Operations as DefaultOperations
 from .DeletionResult import DeletionResult
 import sys
 import threading
 import time
 import importlib.util
 import pathlib
+import inspect
 
 
 class BackupManager():
@@ -91,47 +92,10 @@ class BackupManager():
             self.__exit_code = ec.LOGGER_SETUP_FAILURE
             return
 
-        try:
-            spec = importlib.util.spec_from_file_location(operations_module_name, operations_module_filename)
-            operations_module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(operations_module)
-            self.__operations = operations_module.Operations
-            self.__logger.info(f"Loaded operatons package \"{operations_module_name}\" from: {operations_module_filename}")
-        except Exception as e:
-            operations_provided = operations_module_name is not None or operations_module_filename is not None
-
-            # If operations were provided but we still caught an exception, log problem
-            if operations_provided:
-                self.__logger.warning(f"Could not import operations module \"{operations_module_name}\" from: {operations_module_filename}")
-                self.__logger.warning(f"Caught: {e}")
-            
-            # If we weren't provided operations or there was a failure that we are permitted to proceed with, use default
-            if (not operations_provided) or permit_operations_module_load_failure:
-                self.__logger.warning(f"Using default local operations{" instead" if operations_provided else ""}")
-                self.__operations = default_operations
-            else:
-                self.__exit_code = ec.OPERATION_LOADING_FAILURE
-                return
-        
-        # Check that all methods are concretely defined
-        if len(self.__operations.__abstractmethods__) > 0:
-            missing_functions = ", ".join(sorted(self.__operations.__abstractmethods__))
-            self.__logger.error(f"Loaded operations class is still abstract (missing implementations: {missing_functions})")
-            self.__exit_code = ec.OPERATION_LOADING_FAILURE
+        # Load operations module
+        if not self.__load_operations_module(self, operations_module_name, operations_module_filename):
+            # Something went wrong (an exit code should have already been set)
             return
-
-        self.__operations.add_logger_func(self.__logger.operation)
-        self.__operations.add_logger_func(self.__logger.operation_debug)
-
-        # Set operations settings
-        if isinstance(operations_module_specific, dict) and len(operations_module_specific) > 0:
-            self.__operations.set_settings_dict(operations_module_specific)
-        elif isinstance(operations_module_specific, str) and len(operations_module_specific) > 0:
-            self.__operations.set_settings_filename(operations_module_specific)
-        else:
-            self.__operations.set_settings_default()
-
-        self.__operations.do_operations_setup()
 
         # Check if the max_num_backups and current number of backups are in agreement
         # Helps ensure safety checks and consequent adjustments are valid
@@ -181,6 +145,59 @@ class BackupManager():
             permit_old_backup_delete_failure=settings["permit_old_backup_delete_failure"],
             logger=logger
         )
+
+
+    def __load_operations_module(self, operations_module_name, operations_module_filename):
+        try:
+            spec = importlib.util.spec_from_file_location(operations_module_name, operations_module_filename)
+            operations_module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(operations_module)
+
+            # Check that there's one top-level class in the module
+            classes = {name: obj for name, obj in inspect.getmembers(operations_module) if obj.__module__ = operations_module.__name__}
+            if len(classes) != 1:
+                self.__logger.warning("Operations module must have exactly one top-level class")
+                raise Exception()
+
+            self.__operations = list(classes.values())[0]()
+            self.__logger.info(f"Loaded operatons package \"{operations_module_name}\" (class: {list(classes.keys())[0]}) from: {operations_module_filename}")
+        except Exception as e:
+            operations_provided = operations_module_name is not None or operations_module_filename is not None
+
+            # If operations were provided but we still caught an exception, log problem
+            if operations_provided:
+                self.__logger.warning(f"Could not import operations module \"{operations_module_name}\" from: {operations_module_filename}")
+                self.__logger.warning(f"Caught: {e}")
+            
+            # If we weren't provided operations or there was a failure that we are permitted to proceed with, use default
+            if (not operations_provided) or permit_operations_module_load_failure:
+                self.__logger.warning(f"Using default local operations{" instead" if operations_provided else ""}")
+                self.__operations = DefaultOperations()
+            else:
+                self.__exit_code = ec.OPERATION_LOADING_FAILURE
+                return False
+        
+        # Check that all methods are concretely defined
+        if len(self.__operations.__abstractmethods__) > 0:
+            missing_functions = ", ".join(sorted(self.__operations.__abstractmethods__))
+            self.__logger.error(f"Loaded operations class is still abstract (missing implementations: {missing_functions})")
+            self.__exit_code = ec.OPERATION_LOADING_FAILURE
+            return False
+
+        self.__operations.add_logger_func(self.__logger.operation)
+        self.__operations.add_logger_func(self.__logger.operation_debug)
+
+        # Set operations settings
+        if isinstance(operations_module_specific, dict) and len(operations_module_specific) > 0:
+            self.__operations.set_settings_dict(operations_module_specific)
+        elif isinstance(operations_module_specific, str) and len(operations_module_specific) > 0:
+            self.__operations.set_settings_filename(operations_module_specific)
+        else:
+            self.__operations.set_settings_default()
+
+        self.__operations.do_operations_setup()
+
+        return True
 
 
     def get_logger(self):
