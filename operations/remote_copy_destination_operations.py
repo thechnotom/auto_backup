@@ -18,7 +18,7 @@ class RemoteCopyDestinationOperations(AbstractOperations):
 
 
     def add_logger_func(self, logger_func):
-        if not Operations.__logger_set:
+        if not self.__logger_set:
             self.__log = logger_func
             self.__logger_set = True
 
@@ -47,14 +47,14 @@ class RemoteCopyDestinationOperations(AbstractOperations):
         source_size = fut.get_target_size(details.src)
 
         # Check that the source isn't a given proportion of the remaining space
-        space_allowance = Operations.__remote_manager.free_space(backup_directory) * self.__proportion_limit
+        space_allowance = self.__remote_manager.free_space(backup_directory) * self.__proportion_limit
         if source_size > space_allowance:
             return SafetyResult(False, f"Source size exceeds the proportion of free space permitted ({self.__proportion_limit}, {space_allowance} bytes)")
 
         # Check that the backup directory won't exceed the given number of bytes
         if max_backup_directory_size == -1:
             return SafetyResult(True)
-        final_backup_dir_size = Operations.__remote_manager.target_size(backup_directory) + source_size
+        final_backup_dir_size = self.__remote_manager.target_size(backup_directory) + source_size
         is_safe = final_backup_dir_size < max_backup_directory_size
         reason = None
         if not is_safe:

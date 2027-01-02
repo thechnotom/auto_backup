@@ -1,10 +1,18 @@
 from abc import ABC, abstractmethod
 from ..python_utilities import files as fut
+from ..python_utilities.logger import Logger
 
 class AbstractOperations(ABC):
 
+    class LoggerLevel(Enum):
+        INFO = 0
+        DEBUG = 1
+
+
     def __init__(self):
         self._settings = None
+        self._default_logger = Logger.make_generic_logger()
+        self._loggers = []
 
 
     @abstractmethod
@@ -28,9 +36,26 @@ class AbstractOperations(ABC):
             return None
 
 
-    @abstractmethod
     def add_logger_func(self, logger_func):
-        pass
+        self._loggers.append(logger_func)
+
+
+    def _get_logger(self, preferred_level=None):
+        if isinstance(preferred_level, self.LoggerLevel):
+            preferred_level = preferred_level.value
+        elif preferred_level is None:
+            preferred_level = next(iter(self.LoggerLevel)).value
+
+        try:
+            return self._loggers[preferred_level]
+        except IndexError:
+            if preferred_level <= 0:
+                return _default_logger
+            return self._get_logger(preferred_level.value - 1)
+
+
+    def _log(self, string, preferred_level=None):
+        self._get_logger(preferred_level)(string)
 
 
     # Set up operations

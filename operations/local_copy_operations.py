@@ -1,4 +1,3 @@
-from ..python_utilities.logger import Logger
 from ..python_utilities.files import import_json
 from ..python_utilities import files as fut
 from ..python_utilities import file_counting as fc
@@ -9,41 +8,12 @@ from enum import Enum
 
 class LocalCopyOperations(AbstractOperations):
 
-    class LoggerLevel(Enum):
-        INFO = 0
-        DEBUG = 1
-
-
     def __init__(self):
         super().__init__()
-        self._default_logger = Logger.make_generic_logger()
-        self._loggers = []
 
 
     def set_settings_default(self):
         self._settings = import_json(fut.remove_path_leaf(__file__) + "/local_copy_operations_settings.json")
-
-
-    def add_logger_func(self, logger_func):
-        self._loggers.append(logger_func)
-
-
-    def _get_logger(self, preferred_level=None):
-        if isinstance(preferred_level, Operations.LoggerLevel):
-            preferred_level = preferred_level.value
-        elif preferred_level is None:
-            preferred_level = next(iter(Operations.LoggerLevel)).value
-
-        try:
-            return self._loggers[preferred_level]
-        except IndexError:
-            if preferred_level <= 0:
-                return _default_logger
-            return self._get_logger(preferred_level.value - 1)
-
-
-    def _log(self, string, preferred_level=None):
-        self._get_logger(preferred_level)(string)
 
 
     def do_operations_setup(self):
@@ -82,7 +52,7 @@ class LocalCopyOperations(AbstractOperations):
 
 
     def copy(self, source, destination):
-        return fut.copy(source, destination, Operations._get_logger(Operations.LoggerLevel.INFO))
+        return fut.copy(source, destination, self._get_logger(self.LoggerLevel.INFO))
 
 
     def conditional_cleanup(self, details):
@@ -110,15 +80,15 @@ class LocalCopyOperations(AbstractOperations):
 
 
     def delete_dest(self, path):
-        return fut.delete(path, self._get_logger(Operations.LoggerLevel.INFO))
+        return fut.delete(path, self._get_logger(self.LoggerLevel.INFO))
 
 
     def get_src_mod_time(self, path, exclusions=None, log_timestamps_after=None):
-        return fut.last_modified(str(path), exclusions, True, log_timestamps_after, self._get_logger(Operations.LoggerLevel.DEBUG))
+        return fut.last_modified(str(path), exclusions, True, log_timestamps_after, self._get_logger(self.LoggerLevel.DEBUG))
 
 
     def get_last_backup_mod_time(self, path, exclusions, log_timestamps_after=None):
-        return fut.last_modified(str(path), exclusions, True, log_timestamps_after, self._get_logger(Operations.LoggerLevel.DEBUG))
+        return fut.last_modified(str(path), exclusions, True, log_timestamps_after, self._get_logger(self.LoggerLevel.DEBUG))
 
 
     def get_backup_paths(self, source, dest_dir):
@@ -132,7 +102,7 @@ class LocalCopyOperations(AbstractOperations):
 
     def calculate_num_backups_possible(self, source, backup_paths, curr_max_num_backups, max_backup_directory_size):
         source_size = fut.get_target_size(source)
-        sizes = fut.get_sizes_of_targets_as_list(backup_paths, self._get_logger(Operations.LoggerLevel.DEBUG))
+        sizes = fut.get_sizes_of_targets_as_list(backup_paths, self._get_logger(self.LoggerLevel.DEBUG))
         current_size = source_size  # Include source size to account for the need to have it copied before deleting older backups
         for i in range(0, len(backup_paths)):
             index = len(backup_paths) - 1 - i  # Start at the end of the list (the newest backups)
@@ -140,22 +110,22 @@ class LocalCopyOperations(AbstractOperations):
                 current_size += sizes[index]
                 self._log(
                     f"After adding \"{backup_paths[index].name}\", current_size: {current_size}",
-                    Operations.LoggerLevel.DEBUG
+                    self.LoggerLevel.DEBUG
                 )
                 if current_size > max_backup_directory_size:
                     # We found the point which puts the backup directory over the max size
                     self._log(
                         f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i: {i}",
-                        Operations.LoggerLevel.DEBUG
+                        self.LoggerLevel.DEBUG
                     )
                     return min(i, curr_max_num_backups)  # i - 1 + 1 since we just went over the limit but we started at 0
             else:
                 self._log(f"Could not check file size while calculating the number of backups possible: {backup_paths[i]}")
         
         # The current backup directory does not exceed the max size
-        self._log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size", Operations.LoggerLevel.DEBUG)
+        self._log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size", self.LoggerLevel.DEBUG)
         self._log(
             f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_paths): {len(backup_paths)}",
-            Operations.LoggerLevel.DEBUG
+            self.LoggerLevel.DEBUG
         )
         return curr_max_num_backups
