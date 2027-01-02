@@ -4,7 +4,7 @@ from .BackupDetails import BackupDetails
 from .constants import ResultCodes as rc
 from .constants import StatusCodes as sc
 from .constants import ExitCodes as ec
-from .operations.local_operations import Operations as DefaultOperations
+from .operations.local_copy_operations import Operations as DefaultOperations
 from .DeletionResult import DeletionResult
 import sys
 import threading
