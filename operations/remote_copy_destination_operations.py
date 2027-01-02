@@ -8,19 +8,8 @@ from ..SafetyResult import SafetyResult
 
 class RemoteCopyDestinationOperations(AbstractOperations):
 
-    def __init__(self):
-        super().__init__()
-        self.__logger_set = False
-
-
     def set_settings_default(self):
         self._settings = import_json(fut.remove_path_leaf(__file__) + "/remote_copy_destination_operations_settings.json")
-
-
-    def add_logger_func(self, logger_func):
-        if not self.__logger_set:
-            self.__log = logger_func
-            self.__logger_set = True
 
 
     def do_operations_setup(self):
@@ -31,12 +20,12 @@ class RemoteCopyDestinationOperations(AbstractOperations):
             self._get_setting("user"),
             self._get_setting("host"),
             self._get_setting("default_timeout"),
-            self.__log
+            self._log
         )
 
 
     def setup(self, details):
-        self.__log("Default remote setup")
+        self._log("Default remote setup")
 
 
     def check_need(self, details):
@@ -63,7 +52,7 @@ class RemoteCopyDestinationOperations(AbstractOperations):
 
 
     def conditional_setup(self, details):
-        self.__log("Default remote conditional_setup")
+        self._log("Default remote conditional_setup")
 
 
     def copy(self, source, destination):
@@ -71,19 +60,19 @@ class RemoteCopyDestinationOperations(AbstractOperations):
 
 
     def conditional_cleanup(self, details):
-        self.__log("Default remote conditional_cleanup")
+        self._log("Default remote conditional_cleanup")
 
 
     def cleanup(self, details):
-        self.__log("Default remote cleanup")
+        self._log("Default remote cleanup")
 
 
     def final(self, details):
-        self.__log("Default remote final")
+        self._log("Default remote final")
 
 
     def shutdown(self, details, exit_code):
-        self.__log("Default remote shutdown")
+        self._log("Default remote shutdown")
 
 
     def src_exists(self, path):
@@ -123,15 +112,15 @@ class RemoteCopyDestinationOperations(AbstractOperations):
             index = len(backup_paths) - 1 - i  # Start at the end of the list (the newest backups)
             if sizes[index] >= 0:
                 current_size += sizes[index]
-                self.__log(f"After adding \"{backup_paths[index].name}\", current_size: {current_size}")
+                self._log(f"After adding \"{backup_paths[index].name}\", current_size: {current_size}")
                 if current_size > max_backup_directory_size:
                     # We found the point which puts the backup directory over the max size
-                    self.__log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i: {i}")
+                    self._log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, i: {i}")
                     return min(i, curr_max_num_backups)  # i - 1 + 1 since we just went over the limit but we started at 0
             else:
-                self.__log(f"Could not check file size while calculating the number of backups possible: {backup_paths[i]}")
+                self._log(f"Could not check file size while calculating the number of backups possible: {backup_paths[i]}")
         
         # The current backup directory does not exceed the max size
-        self.__log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size")
-        self.__log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_paths): {len(backup_paths)}")
+        self._log(f"The current backup directory (including space for a new backup before deletion) does not exceed the maximum permitted size")
+        self._log(f"current_size: {current_size}, curr_max_num_backups: {curr_max_num_backups}, max_backup_directory_size: {max_backup_directory_size}, len(backup_paths): {len(backup_paths)}")
         return curr_max_num_backups
