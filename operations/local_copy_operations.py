@@ -51,7 +51,7 @@ class LocalCopyOperations(AbstractOperations):
         self._log("Default local conditional_setup")
 
 
-    def copy(self, source, destination):
+    def backup(self, source, destination):
         return fut.copy(source, destination, self._get_logger(self.LoggerLevel.INFO))
 
 

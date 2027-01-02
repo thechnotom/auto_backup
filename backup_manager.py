@@ -1,6 +1,6 @@
 from .python_utilities import logger as lg
 from .python_utilities import strings as sut
-from .CopyDetails import CopyDetails
+from .BackupDetails import BackupDetails
 from .constants import ResultCodes as rc
 from .constants import StatusCodes as sc
 from .constants import ExitCodes as ec
@@ -34,8 +34,8 @@ class BackupManager():
         operations_module_specific=None,
         allow_skip=False,
         skip_check_exclusions=None,
-        permit_copy_failure=False,
-        permit_copy_safety_failure=False,
+        permit_backup_failure=False,
+        permit_backup_safety_failure=False,
         permit_max_num_backups_adjustment_for_safety_failure=False,
         min_num_backups_after_adjustment_for_safety_failure=3,
         permit_bad_backup_delete_failure=False,
@@ -57,8 +57,8 @@ class BackupManager():
         self.__last_timestamp = float("-inf")
         self.__allow_skip = allow_skip
         self.__skip_check_exclusions = skip_check_exclusions
-        self.__permit_copy_failure = permit_copy_failure
-        self.__permit_copy_safety_failure = permit_copy_safety_failure
+        self.__permit_backup_failure = permit_backup_failure
+        self.__permit_backup_safety_failure = permit_backup_safety_failure
         self.__permit_max_num_backups_adjustment_for_safety_failure = permit_max_num_backups_adjustment_for_safety_failure
         self.__min_num_backups_after_adjustment_for_safety_failure = max(1, min_num_backups_after_adjustment_for_safety_failure)
         self.__permit_bad_backup_delete_failure = permit_bad_backup_delete_failure
@@ -69,7 +69,7 @@ class BackupManager():
 
         self.__max_num_backups_adjustment_for_safety_failure_made = False
 
-        self.__copy_details = CopyDetails()
+        self.__backup_details = BackupDetails()
 
         try:
             # Make sure the logger (whether given or created here) has the expected logger types
@@ -137,8 +137,8 @@ class BackupManager():
             operations_module_specific=settings["operations_module_specific"],
             allow_skip=settings["allow_skip"],
             skip_check_exclusions=settings["skip_check_exclusions"],
-            permit_copy_failure=settings["permit_copy_failure"],
-            permit_copy_safety_failure=settings["permit_copy_safety_failure"],
+            permit_backup_failure=settings["permit_backup_failure"],
+            permit_backup_safety_failure=settings["permit_backup_safety_failure"],
             permit_max_num_backups_adjustment_for_safety_failure=settings["permit_max_num_backups_adjustment_for_safety_failure"],
             min_num_backups_after_adjustment_for_safety_failure=settings["min_num_backups_after_adjustment_for_safety_failure"],
             permit_bad_backup_delete_failure=settings["permit_bad_backup_delete_failure"],
@@ -325,21 +325,21 @@ class BackupManager():
     def __timer_callback(self):
         try:
             self.__timer_callback_work()
-            self.__operations.final(self.__copy_details)
+            self.__operations.final(self.__backup_details)
             if self.__exit_code in [ec.NOT_SET]:
                 self.__start_timer()  # Start next timer (which should have been set in __timer_callback_work)
             else:
                 self.__logger.warning(f"Not starting timer (exit code: {self.__exit_code.name})")
         except Exception as e:
             # Exceptions should be caught so that clean up can happen (and then re-raised)
-            self.__operations.shutdown(self.__copy_details, self.__exit_code)
+            self.__operations.shutdown(self.__backup_details, self.__exit_code)
             raise e
         else:
             if self.__exit_code not in [ec.NOT_SET]:
                 self.__logger.error("Timer finished with an irrecoverable exit code")
 
                 # If we exit, always run this
-                self.__operations.shutdown(self.__copy_details, self.__exit_code)
+                self.__operations.shutdown(self.__backup_details, self.__exit_code)
 
                 # Try to cleanly stop the backup process (without overriding the exit code)
                 if self.__active:
@@ -371,93 +371,93 @@ class BackupManager():
         if self.__last_timestamp == float("-inf") and not self.__immediately_backup and relevant_backup_paths.last is not None:
             self.__last_timestamp = self.__operations.get_last_backup_mod_time(relevant_backup_paths.last, self.__skip_check_exclusions)
 
-        self.__copy_details = CopyDetails()  # Create new CopyDetails for this backup cycle
-        self.__copy_details.src = self.__src
-        self.__copy_details.dest = destination
-        self.__copy_details.last_mod_timestamp = self.__last_timestamp
-        self.__copy_details.init_mod_timestamp = self.get_source_mod_time(self.__copy_details.last_mod_timestamp)
+        self.__backup_details = BackupDetails()  # Create new BackupDetails for this backup cycle
+        self.__backup_details.src = self.__src
+        self.__backup_details.dest = destination
+        self.__backup_details.last_mod_timestamp = self.__last_timestamp
+        self.__backup_details.init_mod_timestamp = self.get_source_mod_time(self.__backup_details.last_mod_timestamp)
 
-        self.__operations.setup(self.__copy_details)
+        self.__operations.setup(self.__backup_details)
 
-        copy_result = False
-        copy_skipped = False
-        copy_aborted = False
-        copy_safety_failed = False
+        backup_result = False
+        backup_skipped = False
+        backup_aborted = False
+        backup_safety_failed = False
         start_timestamp = None
-        copy_duration = None
+        backup_duration = None
         end_timestamp = None
 
-        will_skip_copy = self.__allow_skip and (not self.__operations.check_need(self.__copy_details))
-        safety_result = self.__operations.check_safety(self.__copy_details, self.__dest_dir, self.__max_backup_directory_size)
-        will_abort_copy = not safety_result.is_safe()
-        if (not will_skip_copy) and (not will_abort_copy):
-            # Copy the file to a backup
-            self.__operations.conditional_setup(self.__copy_details)
-            self.__logger.backup(f"Copying \"{self.__src}\" to \"{destination}\"")
-            self.add_message(f"Starting to copy to \"{dest}\"")
-            self.__status = sc.COPYING
+        will_skip_backup = self.__allow_skip and (not self.__operations.check_need(self.__backup_details))
+        safety_result = self.__operations.check_safety(self.__backup_details, self.__dest_dir, self.__max_backup_directory_size)
+        will_abort_backup = not safety_result.is_safe()
+        if (not will_skip_backup) and (not will_abort_backup):
+            # Backup the file to a backup
+            self.__operations.conditional_setup(self.__backup_details)
+            self.__logger.backup(f"Backing up \"{self.__src}\" to \"{destination}\"")
+            self.add_message(f"Starting to back up to \"{dest}\"")
+            self.__status = sc.BACKING_UP
             start_timestamp = self.get_source_mod_time()
             self.__last_timestamp = start_timestamp
             start_time = time.time()
-            copy_result = self.__operations.copy(self.__src, destination)
+            backup_result = self.__operations.backup(self.__src, destination)
             end_time = time.time()
-            copy_duration = round(end_time - start_time, 2)
+            backup_duration = round(end_time - start_time, 2)
             end_timestamp = self.get_source_mod_time()
-            self.__logger.backup("Copy complete")
-            self.add_message("Copy complete")
-            self.__status = sc.COPY_COMPLETE
+            self.__logger.backup("Backup complete")
+            self.add_message("Backup complete")
+            self.__status = sc.BACKUP_COMPLETE
 
-            self.__copy_details.start_time = start_time
-            self.__copy_details.end_time = end_time
-            self.__copy_details.start_timestamp = start_timestamp
-            self.__copy_details.end_timestamp = end_timestamp
-            self.__copy_details.last_mod_timestamp = self.__last_timestamp
-            self.__copy_details.copy_result = copy_result
-            self.__operations.conditional_cleanup(self.__copy_details)
+            self.__backup_details.start_time = start_time
+            self.__backup_details.end_time = end_time
+            self.__backup_details.start_timestamp = start_timestamp
+            self.__backup_details.end_timestamp = end_timestamp
+            self.__backup_details.last_mod_timestamp = self.__last_timestamp
+            self.__backup_details.backup_result = backup_result
+            self.__operations.conditional_cleanup(self.__backup_details)
 
-        elif will_skip_copy:
+        elif will_skip_backup:
             self.__logger.backup("No changes were detected (skipping)")
             self.add_message("No changes were detected")
-            copy_skipped = True
-        elif will_abort_copy:
-            self.__logger.backup("Safety of copy could not be confirmed (aborting)")
-            self.add_message("Safety of copy could not be confirmed")
-            copy_safety_failed = True
+            backup_skipped = True
+        elif will_abort_backup:
+            self.__logger.backup("Safety of backup could not be confirmed (aborting)")
+            self.add_message("Safety of backup could not be confirmed")
+            backup_safety_failed = True
 
-        self.__copy_details.skipped = copy_skipped
-        self.__operations.cleanup(self.__copy_details)
+        self.__backup_details.skipped = backup_skipped
+        self.__operations.cleanup(self.__backup_details)
 
         # Prevent the timer from restarting if the user stops the backup while a file is being copied
         if not self.is_active():
             self.__logger.info("Prevented timer from restarting (backup was likely stopped during timer callback)")
             return
 
-        # Check if the copy failed or the saftey check failed (and we didn't intend to skip)
-        if ((not copy_result) or copy_safety_failed) and (not copy_skipped):
-            self.__copy_details.result = False
+        # Check if the backup failed or the saftey check failed (and we didn't intend to skip)
+        if ((not backup_result) or backup_safety_failed) and (not backup_skipped):
+            self.__backup_details.result = False
 
-            # The copy operation itself failed
-            if not will_abort_copy:
-                self.__logger.backup(f"The copy operation for \"{self.__src}\" to \"{self.__dest_dir}\" failed")
-                self.add_message(f"Copy to \"{dest}\" failed (copy error)")
-                self.__copy_details.code = rc.COPY_ERROR
-                if not self.__permit_copy_failure:
+            # The backup operation itself failed
+            if not will_abort_backup:
+                self.__logger.backup(f"The backup operation for \"{self.__src}\" to \"{self.__dest_dir}\" failed")
+                self.add_message(f"Backup to \"{dest}\" failed (backup error)")
+                self.__backup_details.code = rc.BACKUP_ERROR
+                if not self.__permit_backup_failure:
                     self.toggle_state(False)
-                    self.__exit_code = ec.COPY_FAILURE
+                    self.__exit_code = ec.BACKUP_FAILURE
                     return
-                self.__logger.timer(f"Restarting timer after copy operation failed")
+                self.__logger.timer(f"Restarting timer after backup operation failed")
                 self.add_message(f"Retrying in {self.__backup_consistency_failure_retry_time}s")
                 self.__set_consistency_failure_retry_timer()
                 return
 
-            # The copy operation was aborted before commencing (the safety check failed)
+            # The backup operation was aborted before commencing (the safety check failed)
             else:
-                self.__logger.backup(f"The copy operation for \"{self.__src}\" to \"{self.__dest_dir}\" is not safe (reason: {safety_result.get_note()})")
-                self.add_message(f"Copy to \"{dest}\" failed (copy safety failure)")
-                self.__copy_details.code = rc.COPY_SAFETY_FAILURE
-                if not self.__permit_copy_safety_failure:
+                self.__logger.backup(f"The backup operation for \"{self.__src}\" to \"{self.__dest_dir}\" is not safe (reason: {safety_result.get_note()})")
+                self.add_message(f"Backup to \"{dest}\" failed (backup safety failure)")
+                self.__backup_details.code = rc.BACKUP_SAFETY_FAILURE
+                if not self.__permit_backup_safety_failure:
                     self.toggle_state(False)
-                    self.__exit_code = ec.COPY_SAFETY_FAILURE
+                    self.__exit_code = ec.BACKUP_SAFETY_FAILURE
                     return
                 
                 # Try to adjust the maximum number of backups to permit further backups
@@ -498,22 +498,22 @@ class BackupManager():
                         self.__exit_code = ec.DELETE_OLD_BACKUP_FAILURE
                         return
 
-                self.__logger.timer(f"Restarting timer after copy operation safety check failed")
+                self.__logger.timer(f"Restarting timer after backup operation safety check failed")
                 self.add_message(f"Retrying in {self.__backup_safety_failure_retry_time}s")
                 self.__set_safety_failure_retry_timer()
 
             return
 
-        # Check if the source file has changed between the start and end of the copy
+        # Check if the source file has changed between the start and end of the backup
         # If it has changed, delete the potentially corrupted backup and reset the timer with a quicker timer
-        if start_timestamp != end_timestamp and (not copy_skipped):
+        if start_timestamp != end_timestamp and (not backup_skipped):
             self.__logger.warning(f"The file \"{self.__src}\" changed while being copied")
-            self.add_message(f"Copy to \"{dest}\" failed (found changes in source)")
+            self.add_message(f"Backup to \"{dest}\" failed (found changes in source)")
             self.__logger.backup(f"Attempting to delete the file \"{destination}\" to avoid possible corruption")
             if not self.__operations.delete_dest(destination):
                 self.__logger.error(f"Could not delete \"{destination}\"")
-                self.__copy_details.result = False
-                self.__copy_details.code = rc.CANNOT_DELETE_BAD_BACKUP
+                self.__backup_details.result = False
+                self.__backup_details.code = rc.CANNOT_DELETE_BAD_BACKUP
                 if not self.__permit_bad_backup_delete_failure:
                     self.__logger.error(f"Cancelling backup since bad backup could not be deleted")
                     self.toggle_state(False)
@@ -521,21 +521,21 @@ class BackupManager():
                     return
             else:
                 self.__logger.backup(f"Successfully deleted \"{destination}\"")
-            self.__copy_details.result = False
-            self.__copy_details.code = rc.SOURCE_CHANGE
-            self.__logger.timer(f"Restarting timer after failed copy ({copy_duration} seconds)")
+            self.__backup_details.result = False
+            self.__backup_details.code = rc.SOURCE_CHANGE
+            self.__logger.timer(f"Restarting timer after failed backup ({backup_duration} seconds)")
             self.__set_consistency_failure_retry_timer()
             return
 
         # If the file was successfully copied or skipped, restart the timer
-        if not copy_skipped:
-            self.__logger.backup(f"The target \"{self.__src}\" has been copied to \"{destination}\" ({copy_duration} seconds)")
-            self.add_message(f"Copy to \"{dest}\" successful ({copy_duration} seconds)")
+        if not backup_skipped:
+            self.__logger.backup(f"The target \"{self.__src}\" has been copied to \"{destination}\" ({backup_duration} seconds)")
+            self.add_message(f"Backup to \"{dest}\" successful ({backup_duration} seconds)")
 
             # Check if an older backup needs to be deleted
             if num_deletions := self.delete_old_backups().get_num() < 0:
-                self.__copy_details.result = False
-                self.__copy_details.code = rc.CANNOT_DELETE_OLD_BACKUP
+                self.__backup_details.result = False
+                self.__backup_details.code = rc.CANNOT_DELETE_OLD_BACKUP
                 self.__logger.warning(f"Deleted {(-1) * num_deletions} before failure")
                 if not self.__permit_old_backup_delete_failure:
                     self.__logger.error(f"Cancelling backup since old backups could not be cleared")
@@ -545,9 +545,9 @@ class BackupManager():
                 else:
                     self.__logger.warning(f"Deletion failure permitted")
 
-        self.__copy_details.result = True
-        self.__copy_details.code = rc.SUCCESS
-        self.__logger.timer(f"Restarting timer after copy ({self.__backup_time} seconds)")
+        self.__backup_details.result = True
+        self.__backup_details.code = rc.SUCCESS
+        self.__logger.timer(f"Restarting timer after backup ({self.__backup_time} seconds)")
         self.__status = sc.WAITING_FOR_TIMER
         self.__set_timer(self.__backup_time, self.__timer_callback)
 

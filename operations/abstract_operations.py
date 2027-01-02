@@ -88,25 +88,25 @@ class AbstractOperations(ABC):
         pass
 
 
-    # Copy the source to a backup
+    # Backup the source to a backup
     @abstractmethod
-    def copy(self, source, destination):
+    def backup(self, source, destination):
         pass
 
 
-    # Steps after backup finishes only if copy is run and no exceptions are raised (regardless of success)
+    # Steps after backup finishes only if backup is run and no exceptions are raised (regardless of success)
     @abstractmethod
     def conditional_cleanup(self, details):
         pass
 
 
-    # Steps after backup regardless of whether copy is run and no exceptions are raised
+    # Steps after backup regardless of whether backup is run and no exceptions are raised
     @abstractmethod
     def cleanup(self, details):
         pass
 
 
-    # Steps after backup is done regardless of whether copy is run or success and no exceptions are raised
+    # Steps after backup is done regardless of whether backup is run or success and no exceptions are raised
     @abstractmethod
     def final(self, details):
         pass

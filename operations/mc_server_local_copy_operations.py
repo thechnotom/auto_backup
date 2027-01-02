@@ -66,7 +66,7 @@ class MCServerLocalCopyOperations(LocalCopyOperations):
             else:
                 self.__run_screen_command("say Backup successful")
 
-        elif details.code == rc.COPY_ERROR:
+        elif details.code == rc.BACKUP_ERROR:
             self.__run_screen_command("say There was an error copying the backup")
 
         elif details.code == rc.SOURCE_CHANGE:

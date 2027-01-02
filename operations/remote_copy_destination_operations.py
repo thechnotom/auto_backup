@@ -55,7 +55,7 @@ class RemoteCopyDestinationOperations(AbstractOperations):
         self._log("Default remote conditional_setup")
 
 
-    def copy(self, source, destination):
+    def backup(self, source, destination):
         return self.__remote_manager.copy_to_remote(source, destination, self.__copy_timeout)
 
 
