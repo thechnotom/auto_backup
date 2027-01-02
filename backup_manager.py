@@ -154,7 +154,7 @@ class BackupManager():
             spec.loader.exec_module(operations_module)
 
             # Check that there's one top-level class in the module
-            classes = {name: obj for name, obj in inspect.getmembers(operations_module) if obj.__module__ = operations_module.__name__}
+            classes = {name: obj for name, obj in inspect.getmembers(operations_module) if obj.__module__ == operations_module.__name__}
             if len(classes) != 1:
                 self.__logger.warning("Operations module must have exactly one top-level class")
                 raise Exception()
