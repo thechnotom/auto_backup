@@ -4,7 +4,6 @@ from ..python_utilities import file_counting as fc
 from .abstract_operations import AbstractOperations
 from ..SafetyResult import SafetyResult
 import shutil
-from enum import Enum
 
 class LocalCopyOperations(AbstractOperations):
 

@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from ..python_utilities import files as fut
 from ..python_utilities.logger import Logger
+from enum import Enum
 
 class AbstractOperations(ABC):
 
